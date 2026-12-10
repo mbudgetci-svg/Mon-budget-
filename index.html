@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mon budget</title>
+<meta name="theme-color" content="#1E7A4C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon budget">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
 <meta name="claude:search" content="Prototype d’application de gestion de salaire en plusieurs étapes : présentation, choix du pays parmi tous les pays du monde et de la langue, salaire, questions facultatives sur le logement, le transport, la nourriture et la famille, puis propositions de budget en pourcentage et en montant, avec suggestions, analyse de dette, projet à financer et conseils sur où garder son argent. Ressemble à un outil de budget mensuel personnel.">
 <style>
 :root{--bg:#FAFAF6;--card:#FFFFFF;--ink:#1D2B21;--mute:#5E6B61;--line:#DDE3DA;--green:#1E7A4C;--orange:#D9631A;--onbtn:#FFFFFF;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -550,6 +559,9 @@ var PER={salary:["m","w","y"],rent:["m","w","y"],foodday:["d","w","m"],tday:["d"
 function fillPer(){Object.keys(PER).forEach(function(id){var sel=$("p_"+id),old=sel.value||PER[id][0];sel.innerHTML=PER[id].map(function(k){return'<option value="'+k+'">'+T("per_"+k)+"</option>"}).join("");sel.value=old})}
 Object.keys(PER).forEach(function(id){var e=$(id),row=document.createElement("div");row.className="row";e.parentNode.insertBefore(row,e);row.appendChild(e);var sel=document.createElement("select");sel.id="p_"+id;sel.className="per";row.appendChild(sel)});
 applyLang();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js")}catch(e){}})}
 </script>
 </body>
 </html>
