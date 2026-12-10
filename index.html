@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon budget</title>
+<meta name="claude:search" content="Prototype d’application de gestion de salaire en plusieurs étapes : présentation, choix du pays parmi tous les pays du monde et de la langue, salaire, questions facultatives sur le logement, le transport, la nourriture et la famille, puis propositions de budget en pourcentage et en montant, avec suggestions, analyse de dette, projet à financer et conseils sur où garder son argent. Ressemble à un outil de budget mensuel personnel.">
+<style>
+:root{--bg:#FAFAF6;--card:#FFFFFF;--ink:#1D2B21;--mute:#5E6B61;--line:#DDE3DA;--green:#1E7A4C;--orange:#D9631A;--onbtn:#FFFFFF;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111A14;--card:#1A261E;--ink:#EEF3EC;--mute:#A3B1A6;--line:#2C3B31;--green:#4CC38A;--orange:#F08A4B;--onbtn:#0E1A12}}
+:root[data-theme="dark"]{--bg:#111A14;--card:#1A261E;--ink:#EEF3EC;--mute:#A3B1A6;--line:#2C3B31;--green:#4CC38A;--orange:#F08A4B;--onbtn:#0E1A12}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+main{max-width:520px;margin:0 auto;padding:20px 18px 48px}
+.pg{display:none}.pg.on{display:block}
+h1{font-size:1.7rem;line-height:1.15;margin:8px 0 10px;letter-spacing:-.02em}
+h2{font-size:1.1rem;margin:26px 0 8px}
+p{margin:0 0 12px}.mute{color:var(--mute)}
+.pt{display:flex;gap:12px;margin:0 0 14px;padding:12px;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+.pt b{color:var(--orange);font-size:1.3rem;line-height:1}
+label{display:block;font-weight:600;font-size:.92rem;margin:16px 0 6px}
+select,input[type=text],input[type=number],textarea{width:100%;resize:vertical;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px}
+select:focus,input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+.big{font-size:1.4rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--mute);margin:6px 0 0}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{display:flex;align-items:center;gap:6px;margin:0;font-weight:500;padding:8px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--card)}
+.chk input{width:auto;margin:0}
+.btn{width:100%;margin-top:22px;padding:15px;border:none;border-radius:12px;background:var(--green);color:var(--onbtn);font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.lnk{background:none;border:none;color:var(--green);font:inherit;font-weight:600;padding:12px 0;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;font-size:.93rem}
+th{font-size:.8rem;color:var(--mute);text-align:right;padding:8px;font-weight:600}th:first-child{text-align:left}
+td{padding:9px 8px;border-top:1px solid var(--line);text-align:right}td:first-child{text-align:left}
+td input{width:62px;padding:6px;text-align:right}
+tr.sv td{color:var(--green);font-weight:700}
+.sg{margin:0 0 10px;padding:12px;border-left:4px solid var(--orange);background:var(--card);border-radius:0 10px 10px 0}
+.bad{color:var(--orange);font-weight:700}
+.ln{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.ln.sv{border-color:var(--green)}
+.l1{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:1.02rem}
+.l1 b{font-size:1.15rem;white-space:nowrap}
+.ln.sv .l1 b{color:var(--green)}
+.l2{font-size:.86rem;color:var(--mute);margin-top:2px}
+.ob{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-weight:600;font-size:.92rem}
+.ob input{width:20px;height:20px;margin:0}
+.why{margin-top:8px;font-size:.92rem}
+.row>.per{flex:0 0 42%}
+</style>
+</head>
+<body>
+<main>
+
+<section class="pg on" id="p0">
+ <h1 data-i="introT"></h1>
+ <p class="mute" data-i="introP"></p>
+ <div class="pt"><b>1</b><span data-i="intro1"></span></div>
+ <div class="pt"><b>2</b><span data-i="intro2"></span></div>
+ <div class="pt"><b>3</b><span data-i="intro3"></span></div>
+ <label for="lang" data-i="lang"></label>
+ <select id="lang"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option></select>
+ <button class="btn" onclick="show(1)" data-i="start"></button>
+</section>
+
+<section class="pg" id="p1">
+ <h1 data-i="s1T"></h1>
+ <label for="country" data-i="country"></label>
+ <select id="country"></select>
+ <input type="text" id="countryOther" style="display:none;margin-top:8px" data-ph="otherPh">
+ <label for="salary" data-i="salary"></label>
+ <input type="text" id="salary" class="big" inputmode="numeric" autocomplete="off" placeholder="500 000">
+ <p class="hint" data-i="salaryHint"></p>
+ <label for="cur" data-i="currency"></label>
+ <input type="text" id="cur" value="FCFA">
+ <button class="btn" id="n1" onclick="show(2)" disabled data-i="next"></button>
+ <button class="lnk" onclick="show(0)" data-i="back"></button>
+</section>
+
+<section class="pg" id="p2">
+ <h1 data-i="s2T"></h1>
+ <p class="mute" data-i="s2sub"></p>
+ <label for="commune" data-i="commune"></label>
+ <input type="text" id="commune" list="zones" autocomplete="off"><datalist id="zones"><option value="Abobo"><option value="Yopougon"><option value="Cocody Angré"><option value="Cocody Deux-Plateaux"><option value="Cocody Riviera"><option value="Marcory"><option value="Koumassi"><option value="Treichville"></datalist>
+ <div class="row">
+  <div><label for="kids" data-i="kids"></label><input type="number" id="kids" min="0" inputmode="numeric"></div>
+  <div><label for="rent" data-i="rent"></label><input type="text" id="rent" class="mny" inputmode="numeric"></div>
+ </div>
+ <label for="housing" data-i="housing"></label>
+ <select id="housing"><option value=""></option><option data-i="h_rent"></option><option data-i="h_own"></option><option data-i="h_host"></option></select>
+ <label for="foodday" data-i="food"></label>
+ <input type="text" id="foodday" class="mny" inputmode="numeric">
+ <label data-i="transp"></label>
+ <div class="chk" id="modes"></div>
+ <input type="text" id="mother" style="margin-top:8px" data-ph="mother">
+ <div class="row">
+  <div><label for="tday" data-i="tday"></label><input type="text" id="tday" class="mny" inputmode="numeric"></div>
+  <div><label for="tdays" data-i="tdays"></label><input type="number" id="tdays" min="0" max="31" inputmode="numeric" placeholder="22"></div>
+ </div>
+ <label for="famamt" data-i="fam"></label>
+ <input type="text" id="famamt" class="mny" inputmode="numeric">
+ <label for="debtT" data-i="debtT"></label>
+ <input type="text" id="debtT" class="mny" inputmode="numeric">
+ <label for="debt" data-i="debt"></label>
+ <input type="text" id="debt" class="mny" inputmode="numeric">
+ <label for="dnum" data-i="dDelay"></label>
+ <div class="row"><input type="number" id="dnum" min="1" inputmode="numeric"><select id="dunit" class="per"><option value="m" data-i="u_m"></option><option value="w" data-i="u_w"></option><option value="y" data-i="u_y"></option></select></div>
+ <div class="row">
+  <div><label for="proj" data-i="proj"></label><input type="text" id="proj" class="mny" inputmode="numeric"></div>
+  <div><label for="pmonths" data-i="pmonths"></label><div class="row"><input type="number" id="pmonths" min="1" inputmode="numeric"><select id="punit"><option value="m" data-i="u_m"></option><option value="w" data-i="u_w"></option><option value="y" data-i="u_y"></option></select></div></div>
+ </div>
+ <h2 data-i="wT"></h2>
+ <label data-i="wWhere"></label>
+ <div class="chk" id="wmodes"></div>
+ <input type="text" id="wother" style="margin-top:8px" data-ph="wOtherPh">
+ <label for="wtheft" data-i="wTheft"></label>
+ <select id="wtheft"><option value=""></option><option value="y" data-i="yes"></option><option value="n" data-i="no"></option></select>
+ <div class="row">
+  <div><label for="wamt" data-i="wAmt"></label><input type="text" id="wamt" class="mny" inputmode="numeric"></div>
+  <div><label for="wnum" data-i="wDur"></label><div class="row"><input type="number" id="wnum" min="1" inputmode="numeric"><select id="wunit"><option value="m" data-i="u_m"></option><option value="w" data-i="u_w"></option><option value="y" data-i="u_y"></option></select></div></div>
+ </div>
+ <h2 data-i="gT"></h2>
+ <p class="mute" data-i="gSub"></p>
+ <label for="gjob" data-i="gJob"></label>
+ <input type="text" id="gjob" autocomplete="off">
+ <label data-i="gFree"></label>
+ <div class="chk" id="gtimes"></div>
+ <label for="ghours" data-i="gHours"></label>
+ <div class="row"><input type="number" id="ghours" min="0" inputmode="numeric"><select id="gunit" class="per"><option value="d" data-i="per_d"></option><option value="w" data-i="per_w" selected></option><option value="m" data-i="per_m"></option></select></div>
+ <label data-i="gSkills"></label>
+ <div class="chk" id="gskills"></div>
+ <label for="gtext" data-i="gText"></label>
+ <textarea id="gtext" rows="3" data-ph="gTextPh"></textarea>
+ <label data-i="gTools"></label>
+ <div class="chk" id="gmat"></div>
+ <input type="text" id="gtools" style="margin-top:8px" data-ph="gToolsPh">
+ <button class="btn" onclick="show(3)" data-i="see"></button>
+ <button class="lnk" onclick="show(1)" data-i="back"></button>
+</section>
+
+<section class="pg" id="p3">
+ <h1 data-i="resT"></h1>
+ <p class="mute" id="resSub"></p>
+ <div id="tbl"></div>
+ <h2 data-i="anT" id="anH"></h2>
+ <div id="an"></div>
+ <h2 data-i="suggT"></h2>
+ <div id="sugg"></div>
+ <h2 data-i="wAT"></h2>
+ <div id="wadv"></div>
+ <h2 data-i="gAT" id="gH"></h2>
+ <div id="gadv"></div>
+ <p class="mute" data-i="free"></p>
+ <p class="hint" data-i="note"></p>
+ <button class="btn" onclick="show(0)" data-i="again"></button>
+ <button class="lnk" onclick="show(2)" data-i="back"></button>
+</section>
+</main>
+
+<script>
+var L={
+fr:{introT:"Gère mieux ton salaire",introP:"Cette application te propose, selon ta situation, comment répartir ton salaire : logement, nourriture, transport, épargne, loisirs et projets.",
+intro1:"Tu réponds à quelques questions sur ta vie. Si une question ne te concerne pas, tu la passes en la laissant vide.",
+intro2:"Tu reçois des propositions en pourcentage et en montant. Ce sont des suggestions, jamais des obligations : tu peux tout modifier.",
+intro3:"Tes réponses restent privées. Elles ne sont jamais publiées.",start:"Commencer",lang:"Langue",
+s1T:"Toi et ton pays",country:"Pays",other:"Mon pays n’est pas dans la liste",otherPh:"Écris ton pays",salary:"Salaire net",salaryHint:"Le net, c’est ce que tu reçois vraiment sur ton compte ou ton mobile money.",currency:"Monnaie",next:"Continuer",back:"Retour",
+s2T:"Ta vie de tous les jours",s2sub:"Réponds seulement à ce qui te concerne. Laisse vide ce que tu n’as pas.",commune:"Ville ou commune",kids:"Enfants à charge",rent:"Loyer",housing:"Logement",h_rent:"Locataire",h_own:"Propriétaire",h_host:"Hébergé",
+food:"Nourriture : dépense",transp:"Comment te déplaces-tu pour aller au travail ?",mother:"Autre moyen (écris-le)",tday:"Transport : dépense",tdays:"Jours travaillés par mois",fam:"Argent envoyé à la famille",see:"Voir ma proposition",
+m_walk:"À pied",m_taxi:"Taxi",m_minibus:"Minibus / gbaka",m_bus:"Bus",m_moto:"Moto",m_car:"Voiture",m_ferry:"Bateau",
+resT:"Ta proposition",rentRange:"Repère pour un 2 pièces à {z} : les loyers observés vont souvent de {a} à {b} FCFA par mois (≈ {pa} à {pb} % de ton salaire). Ce sont des ordres de grandeur à vérifier : ils varient selon le quartier et l’immeuble. Pour t’installer, prévois souvent 4 à 7 mois de loyer (caution et frais d’agence).",rentAbove:"Ton loyer ({r} FCFA) est au-dessus de cette fourchette : regarde aussi les quartiers voisins.",pm:"par mois",per_d:"par jour",per_w:"par semaine",per_m:"par mois",per_y:"par an",u_w:"semaines",dDelay:"Délai prévu pour rembourser (facultatif)",dNeed:"Pour rembourser {t} {c} en {d} mois, il faudrait environ {m} {c} par mois.",dShort:"Ta mensualité ne suffit pas pour ce délai : il faudrait environ {m} {c} par mois pour finir en {d} mois.",debtT:"Montant total de ta dette (si tu en as)",debt:"Mensualité : ce que tu rembourses",u_m:"mois",u_y:"années",anT:"Analyse et plan",
+dHigh:"Ta dette ({t} {c}) représente {r} mois de salaire : c’est très élevé. Rembourser devient ta priorité avant d’épargner pour un grand projet.",
+dMid:"Ta dette ({t} {c}) représente {r} mois de salaire : c’est élevé. Il faut la rembourser avec méthode.",
+dLow:"Ta dette ({t} {c}) représente {r} mois de salaire : elle reste gérable.",
+dRatio:"Ta mensualité de {m} {c} représente {p} % de ton salaire. Au-delà d’environ un tiers, c’est risqué.",
+dTime:"Au rythme de {m} {c} par mois, tu finis de rembourser en environ {n} mois {y}, sans compter les intérêts éventuels.",
+dNoM:"Tu n’as pas indiqué de mensualité. Pour finir en 24 mois, il faudrait environ {m} {c} par mois.",
+planA:"Option A, rembourser en priorité : tu verses ta mensualité, ton épargne proposée ({s} {c}) et la moitié de ton budget loisirs ({l} {c}), soit {t} {c} par mois. Tu finis en environ {n} mois {y}. Tu n’épargnes pas pour un autre projet pendant ce temps et tu réduis tes sorties.",
+planB:"Option B, rythme normal : tu paies seulement ta mensualité et tu gardes ton épargne pour tes projets. Fin de la dette dans environ {n} mois {y}.",
+planC:"Option C, un projet qui rapporte : pendant un à deux mois, tu mets de côté ton épargne ({s} {c}) pour lancer une petite activité (gombo, vente, service). Si elle te rapporte par exemple {x} {c} de plus par mois, tu rembourses en environ {n} mois {y}. Attention : suspendre un remboursement peut coûter des pénalités ou des intérêts. Parles-en d’abord à ton créancier pour avoir son accord.",
+dEnd:"Ce sont des pistes de réflexion, pas des garanties. Choisis ce qui est réaliste pour toi.",proj:"Projet à financer : montant",pmonths:"Délai souhaité",debtL:"Dettes / crédits",yrs:"ans",projMsg:"Avec {m} {c} d’épargne par mois, tu atteins ton projet de {t} {c} en environ {n} mois {y}.",projNeed:"Pour l’atteindre en {d} mois, il faudrait épargner environ {m} {c} par mois.",projOk:"Ton épargne proposée suffit pour le délai que tu souhaites.",projGap:"Elle ne suffit pas : allonge le délai, réduis un poste ou ajoute un revenu en plus.",actual:"Actuel",oblig:"C’est obligatoire pour moi",why:"Pourquoi ? (facultatif, ex. enfants)",over:"Tes dépenses obligatoires dépassent ton salaire. Il faudra réduire un poste ou trouver un revenu en plus.",fixed:"« {p} » : tu as indiqué que {a} {c} est obligatoire. Nous gardons ce montant et ajustons les autres postes pour que ton budget reste équilibré.",f0:"Pour alléger ce poste : négocier le loyer, partager le logement avec un proche, ou chercher plus près de ton travail à la prochaine échéance.",f1:"Pour mieux gérer : planifier les repas de la semaine, acheter au marché en quantité, cuisiner pour plusieurs jours.",f2:"Pour mieux gérer ce transport : abonnement ou carte mensuelle si ça existe, trajets groupés, covoiturage avec des collègues ou d’autres parents.",f4:"Pour mieux gérer : fixer un montant par mois et l’envoyer en une fois, pour éviter les petites demandes répétées.",resSub:"Pour un salaire net de ",th:["Poste","Actuel","%","Proposé"],sumOk:"Total : 100 %. Tu peux modifier les pourcentages.",sumBad:"Total : {t} % (vise 100 %).",suggT:"Nos suggestions",
+sugg:"Tu dépenses environ {a} {c} ({pa} %) pour « {p} ». Selon nos calculs, viser environ {pp} % (≈ {m} {c}) serait plus avantageux pour toi.",
+ok:"Les dépenses que tu as saisies sont dans la zone proposée.",none:"Tu n’as pas saisi de dépenses : voici une proposition générale.",
+i0:"Compare les loyers d’autres quartiers proches de ton travail.",i1:"Cuisiner plus à la maison et acheter en quantité au marché peut réduire ce poste.",i2:"Pense aussi à : ",i4:"Garde un montant que tu peux tenir chaque mois.",
+free:"Rien n’est obligatoire : ces propositions s’adaptent à toi.",note:"Proposition basée sur tes réponses, pas une garantie.",again:"Recommencer",
+wT:"Où garder ton argent",wWhere:"Où gardes-tu ton argent aujourd’hui ?",wm_mm:"Mobile money",wm_bank:"Compte bancaire",wm_cash:"Liquide à la maison",wm_tontine:"Tontine",wOtherPh:"Autre endroit (écris-le)",wTheft:"As-tu déjà subi un vol ou une perte d’argent ?",yes:"Oui",no:"Non",wAmt:"Somme mise de côté",wDur:"Pour combien de temps ?",wAT:"Où garder ton argent",
+wa0:"Mobile money : pratique pour l’argent du quotidien. Avant de l’utiliser pour de grosses sommes, vérifie auprès de ton opérateur les plafonds et les frais.",
+wa1:"Banque ou compte d’épargne : en général plus adapté aux grosses sommes et à l’argent gardé longtemps. Compare les conditions et les frais de plusieurs établissements.",
+wa2:"Ne mets pas tout au même endroit : répartir ton argent limite les dégâts en cas de problème (vol, panne, compte bloqué).",
+wa3:"Tu gardes du liquide à la maison : c’est risqué (vol, perte, incendie) et on le dépense plus facilement. Garde seulement le petit montant utile pour quelques jours.",
+wa4:"Tontine : cela peut aider à épargner, mais participe seulement avec des personnes de confiance, avec des règles claires, et sans y mettre l’argent de tes dépenses essentielles.",
+wa5:"Tu as déjà perdu de l’argent : évite de garder de grosses sommes sur toi ou chez toi, et protège ton téléphone et ton code de mobile money (ne le donne jamais à personne).",
+wa6:"Pour {a} {c} gardés environ {d} mois, mieux vaut un endroit séparé de ton argent du quotidien, comme un compte d’épargne.",
+wa7:"Pour ton projet, un compte à part, réservé à ce projet, aide à ne pas y toucher.",
+wEnd:"Ce sont des conseils généraux, pas personnalisés. Vérifie les conditions auprès de ton opérateur ou de ton établissement.",
+gT:"Gombos : gagner un peu plus",gSub:"Facultatif. Pour trouver des idées de revenus en plus, à côté de ton travail.",gJob:"Ton métier",gFree:"Quand es-tu libre ?",gHours:"Temps libre pour une activité en plus",gSkills:"Ce que tu sais faire",gText:"Explique avec tes mots ce que tu maîtrises",gTextPh:"Ex. : je sais coudre, je répare les téléphones, je cuisine bien…",gTools:"Ton matériel",gToolsPh:"Autre matériel (écris-le)",
+gt_eve:"Soirs",gt_wkd:"Week-end",gt_off:"Jours de congé",gt_hol:"Vacances",
+gs_cook:"Cuisine",gs_sew:"Couture",gs_it:"Informatique",gs_fix:"Réparation",gs_teach:"Cours particuliers",gs_sell:"Vente",gs_drive:"Transport",
+gm_phone:"Téléphone",gm_pc:"Ordinateur",gm_moto:"Moto",gm_car:"Voiture",gAT:"Gombos : idées pour gagner un peu plus",
+gi_cook:"Cuisine : plats ou pâtisseries à vendre sur commande (collègues, voisins, week-end) ou repas à emporter.",
+gi_sew:"Couture : retouches, tenues sur mesure, uniformes.",
+gi_it:"Informatique : dépannage d’ordinateurs et de téléphones, saisie et mise en page de documents, affiches ou pages simples.",
+gi_fix:"Réparation : petits dépannages (téléphone, électricité, plomberie, mécanique) pour voisins et collègues.",
+gi_teach:"Cours particuliers : soutien scolaire, langues, aide aux devoirs le soir ou le week-end.",
+gi_sell:"Vente : revendre des produits, au marché ou en ligne, en commençant avec un petit stock.",
+gi_drive:"Transport : livraison de colis ou de repas, ou déplacements de personnes si tu as une moto ou une voiture. Vérifie les règles, les papiers et l’assurance.",
+gi_beauty:"Coiffure ou beauté : coiffure, tresses, maquillage, à domicile ou sur rendez-vous.",
+gi_media:"Photo, vidéo, musique ou animation : événements (mariages, anniversaires), montage.",
+gi_pc:"Avec un ordinateur : saisie de documents, aide pour rédiger un CV ou une lettre.",
+gEcho:"Tu as écrit : « {t} ». Cela peut t’aider à choisir parmi ces idées ou à en trouver d’autres proches de ce que tu maîtrises.",
+gNone:"Dis-nous ce que tu sais faire (cases ou texte libre) pour recevoir des idées plus proches de toi.",
+gJobMsg:"Ton métier ({j}) peut aussi donner des idées : un service lié à ton métier, en dehors de tes horaires.",
+gHol:"Les congés et les vacances conviennent bien aux activités ponctuelles (événements, cours de vacances).",
+gHrs:"Avec environ {h} heures {u}, commence petit : une seule activité à la fois.",
+gRem1:"Avant de commencer, relis ton contrat de travail : une activité en plus n’est pas toujours permise.",
+gRem2:"Ne t’épuise pas : garde du repos. Ces idées peuvent rapporter un revenu, mais rien n’est garanti.",
+dataNote:"Données saisies le {d}. Source : articles en ligne, qui ne sont pas d’accord entre elles. Non vérifiées par une source officielle.",
+rows:["Logement","Nourriture","Transport","Charges (électricité, eau, internet)","Famille","Imprévus","Loisirs","Épargne / projet"]},
+en:{introT:"Manage your salary better",introP:"This app suggests how to split your salary based on your situation: housing, food, transport, savings, leisure and projects.",
+intro1:"You answer a few questions about your life. If one doesn’t apply, leave it empty to skip it.",
+intro2:"You get suggestions as percentages and amounts. They are never obligations: you can change everything.",
+intro3:"Your answers stay private. They are never published.",start:"Start",lang:"Language",
+s1T:"You and your country",country:"Country",other:"My country is not in the list",otherPh:"Type your country",salary:"Net salary",salaryHint:"Net is what actually reaches your account or mobile money.",currency:"Currency",next:"Continue",back:"Back",
+s2T:"Your daily life",s2sub:"Answer only what applies to you. Leave the rest empty.",commune:"City or district",kids:"Dependent children",rent:"Rent",housing:"Housing",h_rent:"Renting",h_own:"Owner",h_host:"Hosted",
+food:"Food: spending",transp:"How do you get to work?",mother:"Other way (write it)",tday:"Transport: spending",tdays:"Working days per month",fam:"Money sent to family",see:"See my proposal",
+m_walk:"On foot",m_taxi:"Taxi",m_minibus:"Minibus",m_bus:"Bus",m_moto:"Motorbike",m_car:"Car",m_ferry:"Boat",
+resT:"Your proposal",rentRange:"Benchmark for a 2-room flat in {z}: observed rents often range from {a} to {b} FCFA per month (≈ {pa} to {pb}% of your salary). These are rough figures to verify: they vary by neighbourhood and building. To move in, often plan 4 to 7 months of rent (deposit and agency fees).",rentAbove:"Your rent ({r} FCFA) is above this range: also look at neighbouring areas.",pm:"per month",per_d:"per day",per_w:"per week",per_m:"per month",per_y:"per year",u_w:"weeks",dDelay:"Planned time to repay (optional)",dNeed:"To repay {t} {c} in {d} months, you would need about {m} {c} per month.",dShort:"Your payment is not enough for this timeframe: you would need about {m} {c} per month to finish in {d} months.",debtT:"Total amount of your debt (if any)",debt:"Monthly payment: what you repay",u_m:"months",u_y:"years",anT:"Analysis and plan",
+dHigh:"Your debt ({t} {c}) is {r} months of salary: that is very high. Repaying it becomes your priority before saving for a big project.",
+dMid:"Your debt ({t} {c}) is {r} months of salary: that is high. You need a clear plan to repay it.",
+dLow:"Your debt ({t} {c}) is {r} months of salary: it remains manageable.",
+dRatio:"Your payment of {m} {c} is {p}% of your salary. Above about one third, it is risky.",
+dTime:"At {m} {c} per month, you finish repaying in about {n} months {y}, not counting possible interest.",
+dNoM:"You didn’t enter a monthly payment. To finish in 24 months, you would need about {m} {c} per month.",
+planA:"Option A, repay first: you pay your monthly amount, your suggested savings ({s} {c}) and half of your leisure budget ({l} {c}), so {t} {c} per month. You finish in about {n} months {y}. You don’t save for another project meanwhile and you go out less.",
+planB:"Option B, normal pace: you only pay your monthly amount and keep your savings for your projects. Debt-free in about {n} months {y}.",
+planC:"Option C, a project that earns money: for one or two months, you set aside your savings ({s} {c}) to start a small activity (side job, sales, service). If it earns you, for example, {x} {c} more per month, you repay in about {n} months {y}. Warning: pausing a repayment can cost penalties or interest. Talk to your lender first to get their agreement.",
+dEnd:"These are ideas to think about, not guarantees. Choose what is realistic for you.",proj:"Project to fund: amount",pmonths:"Desired timeframe",debtL:"Debts / loans",yrs:"years",projMsg:"With {m} {c} saved per month, you reach your {t} {c} project in about {n} months {y}.",projNeed:"To reach it in {d} months, you would need to save about {m} {c} per month.",projOk:"Your suggested savings are enough for your desired timeframe.",projGap:"They are not enough: extend the timeframe, cut an item or add extra income.",actual:"Current",oblig:"This is mandatory for me",why:"Why? (optional, e.g. children)",over:"Your mandatory expenses exceed your salary. You will need to cut an item or find extra income.",fixed:"“{p}”: you said {a} {c} is mandatory. We keep this amount and adjust the other items so your budget stays balanced.",f0:"To ease this item: negotiate the rent, share housing with someone, or look closer to work at the next renewal.",f1:"To manage it better: plan the week’s meals, buy in bulk at the market, cook for several days.",f2:"To manage this transport better: monthly pass if available, grouped trips, carpooling with colleagues or other parents.",f4:"To manage it better: set one amount per month and send it at once to avoid repeated small requests.",resSub:"For a net salary of ",th:["Item","Current","%","Suggested"],sumOk:"Total: 100%. You can edit the percentages.",sumBad:"Total: {t}% (aim for 100%).",suggT:"Our suggestions",
+sugg:"You spend about {a} {c} ({pa}%) on “{p}”. According to our calculations, aiming for about {pp}% (≈ {m} {c}) would work better for you.",
+ok:"The expenses you entered are within the suggested range.",none:"You didn’t enter any expenses: here is a general proposal.",
+i0:"Compare rents in other neighbourhoods near your work.",i1:"Cooking more at home and buying in bulk at the market can lower this item.",i2:"Also consider: ",i4:"Keep an amount you can sustain every month.",
+free:"Nothing is mandatory: these suggestions adapt to you.",note:"Suggestion based on your answers, not a guarantee.",again:"Start over",
+wT:"Where to keep your money",wWhere:"Where do you keep your money today?",wm_mm:"Mobile money",wm_bank:"Bank account",wm_cash:"Cash at home",wm_tontine:"Tontine (savings group)",wOtherPh:"Other place (write it)",wTheft:"Have you ever suffered theft or lost money?",yes:"Yes",no:"No",wAmt:"Amount set aside",wDur:"For how long?",wAT:"Where to keep your money",
+wa0:"Mobile money: handy for everyday money. Before using it for large sums, check the limits and fees with your provider.",
+wa1:"Bank or savings account: usually better for large sums and money kept for a long time. Compare the terms and fees of several providers.",
+wa2:"Don’t keep everything in one place: spreading your money limits the damage if something goes wrong (theft, outage, blocked account).",
+wa3:"You keep cash at home: it is risky (theft, loss, fire) and easier to spend. Keep only the small amount you need for a few days.",
+wa4:"Tontine: it can help you save, but join only with people you trust, with clear rules, and without putting in money needed for essential expenses.",
+wa5:"You have already lost money: avoid keeping large sums on you or at home, and protect your phone and your mobile money code (never share it).",
+wa6:"For {a} {c} kept about {d} months, it is better to use a place separate from your everyday money, such as a savings account.",
+wa7:"For your project, a separate account reserved for it helps you not to touch it.",
+wEnd:"These are general tips, not personalised. Check the terms with your provider or institution.",
+gT:"Side income: earn a little more",gSub:"Optional. To find ideas for extra income next to your job.",gJob:"Your job",gFree:"When are you free?",gHours:"Free time for an extra activity",gSkills:"What you can do",gText:"Explain in your own words what you are good at",gTextPh:"E.g. I can sew, I repair phones, I cook well…",gTools:"Your equipment",gToolsPh:"Other equipment (write it)",
+gt_eve:"Evenings",gt_wkd:"Weekends",gt_off:"Days off",gt_hol:"Holidays",
+gs_cook:"Cooking",gs_sew:"Sewing",gs_it:"Computing",gs_fix:"Repairs",gs_teach:"Tutoring",gs_sell:"Selling",gs_drive:"Transport",
+gm_phone:"Phone",gm_pc:"Computer",gm_moto:"Motorbike",gm_car:"Car",gAT:"Side income: ideas to earn a little more",
+gi_cook:"Cooking: meals or pastries to sell on order (colleagues, neighbours, weekends) or takeaway food.",
+gi_sew:"Sewing: alterations, made-to-measure clothes, uniforms.",
+gi_it:"Computing: fixing computers and phones, typing and formatting documents, posters or simple web pages.",
+gi_fix:"Repairs: small fixes (phone, electricity, plumbing, mechanics) for neighbours and colleagues.",
+gi_teach:"Tutoring: school support, languages, homework help in the evening or at weekends.",
+gi_sell:"Selling: resell products, at the market or online, starting with a small stock.",
+gi_drive:"Transport: parcel or meal delivery, or passenger rides if you have a motorbike or a car. Check the rules, the papers and the insurance.",
+gi_beauty:"Hair or beauty: hairdressing, braiding, make-up, at home or by appointment.",
+gi_media:"Photo, video, music or hosting: events (weddings, birthdays), editing.",
+gi_pc:"With a computer: typing documents, helping write a CV or a letter.",
+gEcho:"You wrote: “{t}”. It can help you choose among these ideas or find others close to what you are good at.",
+gNone:"Tell us what you can do (boxes or free text) to get ideas closer to you.",
+gJobMsg:"Your job ({j}) can also give ideas: a service related to your job, outside your working hours.",
+gHol:"Days off and holidays suit one-off activities well (events, holiday lessons).",
+gHrs:"With about {h} hours {u}, start small: only one activity at a time.",
+gRem1:"Before starting, reread your work contract: an extra activity is not always allowed.",
+gRem2:"Don’t exhaust yourself: keep time to rest. These ideas can bring income, but nothing is guaranteed.",
+dataNote:"Data entered on {d}. Source: online articles, which do not agree with each other. Not verified by an official source.",
+rows:["Housing","Food","Transport","Bills (electricity, water, internet)","Family support","Emergencies","Leisure","Savings / project"]},
+es:{introT:"Gestiona mejor tu sueldo",introP:"Esta aplicación te propone, según tu situación, cómo repartir tu sueldo: vivienda, comida, transporte, ahorro, ocio y proyectos.",
+intro1:"Respondes a algunas preguntas sobre tu vida. Si una pregunta no te afecta, déjala vacía para saltarla.",
+intro2:"Recibes propuestas en porcentaje y en importe. Son sugerencias, nunca obligaciones.",
+intro3:"Tus respuestas son privadas. Nunca se publican.",start:"Empezar",lang:"Idioma",
+s1T:"Tú y tu país",country:"País",other:"Mi país no está en la lista",otherPh:"Escribe tu país",salary:"Sueldo neto",salaryHint:"El neto es lo que realmente recibes en tu cuenta o en tu dinero móvil.",currency:"Moneda",next:"Continuar",back:"Volver",
+s2T:"Tu vida diaria",s2sub:"Responde solo a lo que te concierne. Deja vacío lo que no tengas.",commune:"Ciudad o barrio",kids:"Hijos a cargo",rent:"Alquiler",housing:"Vivienda",h_rent:"Inquilino",h_own:"Propietario",h_host:"Alojado",
+food:"Comida: gasto",transp:"¿Cómo vas al trabajo?",mother:"Otro medio (escríbelo)",tday:"Transporte: gasto",tdays:"Días trabajados al mes",fam:"Dinero enviado a la familia",see:"Ver mi propuesta",
+m_walk:"A pie",m_taxi:"Taxi",m_minibus:"Minibús",m_bus:"Autobús",m_moto:"Moto",m_car:"Coche",m_ferry:"Barco",
+resT:"Tu propuesta",rentRange:"Referencia para un piso de 2 habitaciones en {z}: los alquileres observados suelen ir de {a} a {b} FCFA al mes (≈ {pa} a {pb} % de tu sueldo). Son órdenes de magnitud que debes verificar: varían según el barrio y el edificio. Para instalarte, cuenta a menudo con 4 a 7 meses de alquiler (fianza y gastos de agencia).",rentAbove:"Tu alquiler ({r} FCFA) está por encima de este rango: mira también los barrios cercanos.",pm:"al mes",per_d:"al día",per_w:"a la semana",per_m:"al mes",per_y:"al año",u_w:"semanas",dDelay:"Plazo previsto para pagar (opcional)",dNeed:"Para pagar {t} {c} en {d} meses, necesitarías unos {m} {c} al mes.",dShort:"Tu cuota no basta para este plazo: necesitarías unos {m} {c} al mes para terminar en {d} meses.",debtT:"Importe total de tu deuda (si la tienes)",debt:"Cuota: lo que pagas",u_m:"meses",u_y:"años",anT:"Análisis y plan",
+dHigh:"Tu deuda ({t} {c}) equivale a {r} meses de sueldo: es muy alta. Pagarla pasa a ser tu prioridad antes de ahorrar para un gran proyecto.",
+dMid:"Tu deuda ({t} {c}) equivale a {r} meses de sueldo: es alta. Hay que pagarla con método.",
+dLow:"Tu deuda ({t} {c}) equivale a {r} meses de sueldo: sigue siendo manejable.",
+dRatio:"Tu cuota de {m} {c} representa el {p} % de tu sueldo. Por encima de un tercio aproximadamente, es arriesgado.",
+dTime:"Al ritmo de {m} {c} al mes, terminas de pagar en unos {n} meses {y}, sin contar posibles intereses.",
+dNoM:"No has indicado una cuota. Para terminar en 24 meses, necesitarías unos {m} {c} al mes.",
+planA:"Opción A, pagar primero: pagas tu cuota, tu ahorro propuesto ({s} {c}) y la mitad de tu presupuesto de ocio ({l} {c}), es decir {t} {c} al mes. Terminas en unos {n} meses {y}. Mientras tanto no ahorras para otro proyecto y sales menos.",
+planB:"Opción B, ritmo normal: pagas solo tu cuota y conservas tu ahorro para tus proyectos. Fin de la deuda en unos {n} meses {y}.",
+planC:"Opción C, un proyecto que genera ingresos: durante uno o dos meses apartas tu ahorro ({s} {c}) para empezar una pequeña actividad (extra, venta, servicio). Si te aporta, por ejemplo, {x} {c} más al mes, pagas en unos {n} meses {y}. Atención: suspender un pago puede costar penalizaciones o intereses. Habla antes con tu acreedor para obtener su acuerdo.",
+dEnd:"Son pistas para pensar, no garantías. Elige lo que sea realista para ti.",proj:"Proyecto a financiar: importe",pmonths:"Plazo deseado",debtL:"Deudas / créditos",yrs:"años",projMsg:"Con {m} {c} de ahorro al mes, alcanzas tu proyecto de {t} {c} en unos {n} meses {y}.",projNeed:"Para alcanzarlo en {d} meses, tendrías que ahorrar unos {m} {c} al mes.",projOk:"Tu ahorro propuesto basta para el plazo que deseas.",projGap:"No basta: alarga el plazo, reduce una partida o añade un ingreso extra.",actual:"Actual",oblig:"Es obligatorio para mí",why:"¿Por qué? (opcional, p. ej. hijos)",over:"Tus gastos obligatorios superan tu sueldo. Habrá que reducir una partida o buscar un ingreso extra.",fixed:"«{p}»: has indicado que {a} {c} es obligatorio. Mantenemos este importe y ajustamos las demás partidas para que tu presupuesto quede equilibrado.",f0:"Para aliviar esta partida: negociar el alquiler, compartir vivienda con un familiar o buscar más cerca del trabajo en la próxima renovación.",f1:"Para gestionarlo mejor: planificar las comidas de la semana, comprar al por mayor en el mercado, cocinar para varios días.",f2:"Para gestionar mejor este transporte: abono mensual si existe, trayectos compartidos, coche compartido con compañeros u otros padres.",f4:"Para gestionarlo mejor: fijar un importe al mes y enviarlo de una vez, para evitar pequeñas peticiones repetidas.",resSub:"Para un sueldo neto de ",th:["Partida","Actual","%","Propuesto"],sumOk:"Total: 100 %. Puedes modificar los porcentajes.",sumBad:"Total: {t} % (apunta al 100 %).",suggT:"Nuestras sugerencias",
+sugg:"Gastas unos {a} {c} ({pa} %) en «{p}». Según nuestros cálculos, apuntar a un {pp} % (≈ {m} {c}) sería más ventajoso para ti.",
+ok:"Los gastos que has introducido están dentro de la zona propuesta.",none:"No has introducido gastos: aquí tienes una propuesta general.",
+i0:"Compara los alquileres de otros barrios cercanos a tu trabajo.",i1:"Cocinar más en casa y comprar al por mayor en el mercado puede reducir esta partida.",i2:"Piensa también en: ",i4:"Fija un importe que puedas mantener cada mes.",
+free:"Nada es obligatorio: estas propuestas se adaptan a ti.",note:"Propuesta basada en tus respuestas, no una garantía.",again:"Empezar de nuevo",
+wT:"Dónde guardar tu dinero",wWhere:"¿Dónde guardas tu dinero hoy?",wm_mm:"Dinero móvil",wm_bank:"Cuenta bancaria",wm_cash:"Efectivo en casa",wm_tontine:"Tontina (grupo de ahorro)",wOtherPh:"Otro lugar (escríbelo)",wTheft:"¿Has sufrido alguna vez un robo o una pérdida de dinero?",yes:"Sí",no:"No",wAmt:"Importe apartado",wDur:"¿Por cuánto tiempo?",wAT:"Dónde guardar tu dinero",
+wa0:"Dinero móvil: práctico para el dinero del día a día. Antes de usarlo para sumas grandes, comprueba con tu operador los límites y las comisiones.",
+wa1:"Banco o cuenta de ahorro: en general más adecuado para sumas grandes y para dinero guardado mucho tiempo. Compara las condiciones y las comisiones de varias entidades.",
+wa2:"No lo guardes todo en el mismo sitio: repartir tu dinero limita los daños si algo sale mal (robo, avería, cuenta bloqueada).",
+wa3:"Guardas efectivo en casa: es arriesgado (robo, pérdida, incendio) y se gasta con más facilidad. Guarda solo la pequeña cantidad útil para unos días.",
+wa4:"Tontina: puede ayudar a ahorrar, pero participa solo con personas de confianza, con reglas claras y sin poner el dinero de tus gastos esenciales.",
+wa5:"Ya has perdido dinero: evita guardar sumas grandes contigo o en casa, y protege tu teléfono y tu código de dinero móvil (no se lo des nunca a nadie).",
+wa6:"Para {a} {c} guardados unos {d} meses, es mejor un lugar separado de tu dinero diario, como una cuenta de ahorro.",
+wa7:"Para tu proyecto, una cuenta aparte reservada para él ayuda a no tocarlo.",
+wEnd:"Son consejos generales, no personalizados. Comprueba las condiciones con tu operador o tu entidad.",
+gT:"Ingresos extra: ganar un poco más",gSub:"Opcional. Para encontrar ideas de ingresos extra además de tu trabajo.",gJob:"Tu profesión",gFree:"¿Cuándo estás libre?",gHours:"Tiempo libre para una actividad extra",gSkills:"Lo que sabes hacer",gText:"Explica con tus palabras lo que dominas",gTextPh:"Ej.: sé coser, reparo teléfonos, cocino bien…",gTools:"Tu material",gToolsPh:"Otro material (escríbelo)",
+gt_eve:"Tardes-noches",gt_wkd:"Fines de semana",gt_off:"Días libres",gt_hol:"Vacaciones",
+gs_cook:"Cocina",gs_sew:"Costura",gs_it:"Informática",gs_fix:"Reparación",gs_teach:"Clases particulares",gs_sell:"Venta",gs_drive:"Transporte",
+gm_phone:"Teléfono",gm_pc:"Ordenador",gm_moto:"Moto",gm_car:"Coche",gAT:"Ingresos extra: ideas para ganar un poco más",
+gi_cook:"Cocina: platos o dulces para vender por encargo (compañeros, vecinos, fines de semana) o comida para llevar.",
+gi_sew:"Costura: arreglos, ropa a medida, uniformes.",
+gi_it:"Informática: reparar ordenadores y teléfonos, escribir y maquetar documentos, carteles o páginas sencillas.",
+gi_fix:"Reparación: pequeños arreglos (teléfono, electricidad, fontanería, mecánica) para vecinos y compañeros.",
+gi_teach:"Clases particulares: refuerzo escolar, idiomas, ayuda con los deberes por la tarde o el fin de semana.",
+gi_sell:"Venta: revender productos, en el mercado o en línea, empezando con un pequeño stock.",
+gi_drive:"Transporte: reparto de paquetes o comidas, o traslado de personas si tienes moto o coche. Comprueba las normas, los papeles y el seguro.",
+gi_beauty:"Peluquería o belleza: peinados, trenzas, maquillaje, a domicilio o con cita.",
+gi_media:"Foto, vídeo, música o animación: eventos (bodas, cumpleaños), edición.",
+gi_pc:"Con un ordenador: escribir documentos, ayudar a redactar un currículum o una carta.",
+gEcho:"Has escrito: «{t}». Puede ayudarte a elegir entre estas ideas o a encontrar otras cercanas a lo que dominas.",
+gNone:"Cuéntanos lo que sabes hacer (casillas o texto libre) para recibir ideas más cercanas a ti.",
+gJobMsg:"Tu profesión ({j}) también puede dar ideas: un servicio relacionado con tu profesión, fuera de tu horario.",
+gHol:"Los días libres y las vacaciones van bien para actividades puntuales (eventos, clases de verano).",
+gHrs:"Con unas {h} horas {u}, empieza poco a poco: una sola actividad a la vez.",
+gRem1:"Antes de empezar, vuelve a leer tu contrato de trabajo: una actividad extra no siempre está permitida.",
+gRem2:"No te agotes: guarda tiempo para descansar. Estas ideas pueden dar ingresos, pero nada está garantizado.",
+dataNote:"Datos introducidos el {d}. Fuente: artículos en línea, que no coinciden entre sí. No verificados por una fuente oficial.",
+rows:["Vivienda","Comida","Transporte","Suministros (electricidad, agua, internet)","Familia","Imprevistos","Ocio","Ahorro / proyecto"]},
+de:{introT:"Verwalte dein Gehalt besser",introP:"Diese App schlägt dir je nach Situation vor, wie du dein Gehalt aufteilen kannst: Wohnen, Essen, Transport, Sparen, Freizeit und Projekte.",
+intro1:"Du beantwortest ein paar Fragen zu deinem Leben. Wenn eine Frage nicht auf dich zutrifft, lass sie leer, um sie zu überspringen.",
+intro2:"Du erhältst Vorschläge in Prozent und als Betrag. Das sind Anregungen, niemals Pflichten.",
+intro3:"Deine Antworten bleiben privat. Sie werden nie veröffentlicht.",start:"Los geht’s",lang:"Sprache",
+s1T:"Du und dein Land",country:"Land",other:"Mein Land steht nicht in der Liste",otherPh:"Schreibe dein Land",salary:"Nettogehalt",salaryHint:"Netto ist das, was wirklich auf deinem Konto oder deinem Mobile Money ankommt.",currency:"Währung",next:"Weiter",back:"Zurück",
+s2T:"Dein Alltag",s2sub:"Beantworte nur, was dich betrifft. Lass leer, was du nicht hast.",commune:"Stadt oder Stadtteil",kids:"Unterhaltsberechtigte Kinder",rent:"Miete",housing:"Wohnen",h_rent:"Mieter",h_own:"Eigentümer",h_host:"Untergebracht",
+food:"Essen: Ausgaben",transp:"Wie kommst du zur Arbeit?",mother:"Anderes Verkehrsmittel (schreibe es)",tday:"Transport: Ausgaben",tdays:"Arbeitstage pro Monat",fam:"Geld, das du an die Familie schickst",see:"Meinen Vorschlag ansehen",
+m_walk:"Zu Fuß",m_taxi:"Taxi",m_minibus:"Minibus",m_bus:"Bus",m_moto:"Motorrad",m_car:"Auto",m_ferry:"Boot",
+resT:"Dein Vorschlag",rentRange:"Richtwert für eine 2-Zimmer-Wohnung in {z}: Die beobachteten Mieten liegen oft zwischen {a} und {b} FCFA pro Monat (≈ {pa} bis {pb} % deines Gehalts). Das sind grobe Größenordnungen, die du prüfen solltest: Sie hängen vom Viertel und vom Gebäude ab. Für den Einzug solltest du oft 4 bis 7 Monatsmieten einplanen (Kaution und Maklergebühren).",rentAbove:"Deine Miete ({r} FCFA) liegt über diesem Bereich: Schau auch in benachbarten Vierteln.",pm:"pro Monat",per_d:"pro Tag",per_w:"pro Woche",per_m:"pro Monat",per_y:"pro Jahr",u_w:"Wochen",dDelay:"Geplante Rückzahlungsdauer (optional)",dNeed:"Um {t} {c} in {d} Monaten zurückzuzahlen, brauchst du etwa {m} {c} pro Monat.",dShort:"Deine Rate reicht für diese Dauer nicht: Du bräuchtest etwa {m} {c} pro Monat, um in {d} Monaten fertig zu sein.",debtT:"Gesamtbetrag deiner Schulden (falls vorhanden)",debt:"Rate: was du zurückzahlst",u_m:"Monate",u_y:"Jahre",anT:"Analyse und Plan",
+dHigh:"Deine Schulden ({t} {c}) entsprechen {r} Monatsgehältern: Das ist sehr hoch. Die Rückzahlung wird zu deiner Priorität, bevor du für ein großes Projekt sparst.",
+dMid:"Deine Schulden ({t} {c}) entsprechen {r} Monatsgehältern: Das ist hoch. Du solltest sie mit einer klaren Methode zurückzahlen.",
+dLow:"Deine Schulden ({t} {c}) entsprechen {r} Monatsgehältern: Sie sind weiterhin überschaubar.",
+dRatio:"Deine Rate von {m} {c} macht {p} % deines Gehalts aus. Über etwa einem Drittel ist es riskant.",
+dTime:"Bei {m} {c} pro Monat bist du in etwa {n} Monaten {y} fertig, ohne mögliche Zinsen.",
+dNoM:"Du hast keine Rate angegeben. Um in 24 Monaten fertig zu sein, bräuchtest du etwa {m} {c} pro Monat.",
+planA:"Option A, zuerst zurückzahlen: Du zahlst deine Rate, dein vorgeschlagenes Sparen ({s} {c}) und die Hälfte deines Freizeitbudgets ({l} {c}), also {t} {c} pro Monat. Du bist in etwa {n} Monaten {y} fertig. In dieser Zeit sparst du nicht für ein anderes Projekt und gehst weniger aus.",
+planB:"Option B, normales Tempo: Du zahlst nur deine Rate und behältst dein Sparen für deine Projekte. Schuldenfrei in etwa {n} Monaten {y}.",
+planC:"Option C, ein Projekt, das Geld bringt: Ein bis zwei Monate lang legst du dein Sparen ({s} {c}) beiseite, um eine kleine Tätigkeit zu starten (Nebenjob, Verkauf, Dienstleistung). Wenn sie dir zum Beispiel {x} {c} mehr pro Monat bringt, zahlst du in etwa {n} Monaten {y} zurück. Achtung: Eine Rückzahlung auszusetzen kann Strafen oder Zinsen kosten. Sprich zuerst mit deinem Gläubiger, um sein Einverständnis zu bekommen.",
+dEnd:"Das sind Denkanstöße, keine Garantien. Wähle, was für dich realistisch ist.",proj:"Zu finanzierendes Projekt: Betrag",pmonths:"Gewünschte Dauer",debtL:"Schulden / Kredite",yrs:"Jahre",projMsg:"Mit {m} {c} Sparen pro Monat erreichst du dein Projekt von {t} {c} in etwa {n} Monaten {y}.",projNeed:"Um es in {d} Monaten zu erreichen, müsstest du etwa {m} {c} pro Monat sparen.",projOk:"Dein vorgeschlagenes Sparen reicht für die gewünschte Dauer.",projGap:"Es reicht nicht: Verlängere die Dauer, kürze einen Posten oder erschließe ein zusätzliches Einkommen.",actual:"Aktuell",oblig:"Das ist für mich verpflichtend",why:"Warum? (optional, z. B. Kinder)",over:"Deine verpflichtenden Ausgaben übersteigen dein Gehalt. Du musst einen Posten kürzen oder ein zusätzliches Einkommen finden.",fixed:"„{p}“: Du hast angegeben, dass {a} {c} verpflichtend sind. Wir behalten diesen Betrag und passen die anderen Posten an, damit dein Budget ausgeglichen bleibt.",f0:"Um diesen Posten zu entlasten: die Miete verhandeln, die Wohnung mit einer vertrauten Person teilen oder bei der nächsten Verlängerung näher an der Arbeit suchen.",f1:"Um besser damit umzugehen: die Mahlzeiten der Woche planen, auf dem Markt in größeren Mengen kaufen, für mehrere Tage kochen.",f2:"Um diesen Transport besser zu managen: Monatskarte, falls vorhanden, gemeinsame Fahrten, Fahrgemeinschaften mit Kollegen oder anderen Eltern.",f4:"Um besser damit umzugehen: einen Betrag pro Monat festlegen und ihn auf einmal schicken, um wiederholte kleine Anfragen zu vermeiden.",resSub:"Für ein Nettogehalt von ",th:["Posten","Aktuell","%","Vorschlag"],sumOk:"Summe: 100 %. Du kannst die Prozente ändern.",sumBad:"Summe: {t} % (Ziel: 100 %).",suggT:"Unsere Vorschläge",
+sugg:"Du gibst etwa {a} {c} ({pa} %) für „{p}“ aus. Nach unseren Berechnungen wäre ein Anteil von etwa {pp} % (≈ {m} {c}) für dich vorteilhafter.",
+ok:"Die Ausgaben, die du eingegeben hast, liegen im vorgeschlagenen Bereich.",none:"Du hast keine Ausgaben eingegeben: Hier ist ein allgemeiner Vorschlag.",
+i0:"Vergleiche die Mieten in anderen Vierteln in der Nähe deiner Arbeit.",i1:"Mehr zu Hause zu kochen und auf dem Markt in größeren Mengen zu kaufen kann diesen Posten senken.",i2:"Denke auch an: ",i4:"Wähle einen Betrag, den du jeden Monat durchhalten kannst.",
+free:"Nichts ist verpflichtend: Diese Vorschläge passen sich dir an.",note:"Vorschlag auf Basis deiner Antworten, keine Garantie.",again:"Neu starten",
+wT:"Wo du dein Geld aufbewahrst",wWhere:"Wo bewahrst du dein Geld heute auf?",wm_mm:"Mobile Money",wm_bank:"Bankkonto",wm_cash:"Bargeld zu Hause",wm_tontine:"Tontine (Spargruppe)",wOtherPh:"Anderer Ort (schreibe ihn)",wTheft:"Wurde dir schon einmal Geld gestohlen oder ging dir Geld verloren?",yes:"Ja",no:"Nein",wAmt:"Beiseitegelegter Betrag",wDur:"Für wie lange?",wAT:"Wo du dein Geld aufbewahrst",
+wa0:"Mobile Money: praktisch für das Geld im Alltag. Bevor du es für große Summen nutzt, prüfe bei deinem Anbieter die Limits und die Gebühren.",
+wa1:"Bank oder Sparkonto: in der Regel besser für große Summen und für Geld, das lange liegt. Vergleiche die Bedingungen und Gebühren mehrerer Anbieter.",
+wa2:"Bewahre nicht alles an einem Ort auf: Wenn du dein Geld verteilst, begrenzt du den Schaden, falls etwas schiefgeht (Diebstahl, Ausfall, gesperrtes Konto).",
+wa3:"Du bewahrst Bargeld zu Hause auf: Das ist riskant (Diebstahl, Verlust, Brand) und man gibt es leichter aus. Behalte nur den kleinen Betrag, den du für ein paar Tage brauchst.",
+wa4:"Tontine: Sie kann beim Sparen helfen, aber mach nur mit Menschen mit, denen du vertraust, mit klaren Regeln und ohne das Geld für deine wichtigen Ausgaben einzusetzen.",
+wa5:"Du hast schon einmal Geld verloren: Vermeide es, große Summen bei dir oder zu Hause aufzubewahren, und schütze dein Telefon und deinen Mobile-Money-Code (gib ihn niemals jemandem).",
+wa6:"Für {a} {c}, die etwa {d} Monate liegen, ist ein Ort getrennt von deinem Alltagsgeld besser, zum Beispiel ein Sparkonto.",
+wa7:"Für dein Projekt hilft ein separates Konto, das nur dafür gedacht ist, es nicht anzutasten.",
+wEnd:"Das sind allgemeine Tipps, nicht persönlich zugeschnitten. Prüfe die Bedingungen bei deinem Anbieter oder deinem Institut.",
+gT:"Nebenverdienst: ein bisschen mehr verdienen",gSub:"Optional. Um Ideen für ein zusätzliches Einkommen neben deiner Arbeit zu finden.",gJob:"Dein Beruf",gFree:"Wann hast du frei?",gHours:"Freie Zeit für eine zusätzliche Tätigkeit",gSkills:"Was du kannst",gText:"Erkläre mit deinen Worten, was du beherrschst",gTextPh:"Z. B.: Ich kann nähen, ich repariere Handys, ich koche gut …",gTools:"Deine Ausstattung",gToolsPh:"Andere Ausstattung (schreibe sie)",
+gt_eve:"Abende",gt_wkd:"Wochenenden",gt_off:"Freie Tage",gt_hol:"Urlaub",
+gs_cook:"Kochen",gs_sew:"Nähen",gs_it:"Informatik",gs_fix:"Reparatur",gs_teach:"Nachhilfe",gs_sell:"Verkauf",gs_drive:"Transport",
+gm_phone:"Telefon",gm_pc:"Computer",gm_moto:"Motorrad",gm_car:"Auto",gAT:"Nebenverdienst: Ideen, um ein bisschen mehr zu verdienen",
+gi_cook:"Kochen: Gerichte oder Gebäck auf Bestellung verkaufen (Kollegen, Nachbarn, Wochenende) oder Essen zum Mitnehmen.",
+gi_sew:"Nähen: Änderungen, maßgeschneiderte Kleidung, Uniformen.",
+gi_it:"Informatik: Computer und Handys reparieren, Dokumente tippen und gestalten, Plakate oder einfache Seiten.",
+gi_fix:"Reparatur: kleine Reparaturen (Handy, Elektrik, Sanitär, Mechanik) für Nachbarn und Kollegen.",
+gi_teach:"Nachhilfe: Schulunterstützung, Sprachen, Hausaufgabenhilfe am Abend oder am Wochenende.",
+gi_sell:"Verkauf: Produkte weiterverkaufen, auf dem Markt oder online, mit einem kleinen Lager beginnen.",
+gi_drive:"Transport: Pakete oder Essen ausliefern oder Personen fahren, wenn du ein Motorrad oder ein Auto hast. Prüfe die Regeln, die Papiere und die Versicherung.",
+gi_beauty:"Friseur oder Schönheit: Frisuren, Zöpfe, Make-up, zu Hause oder nach Termin.",
+gi_media:"Foto, Video, Musik oder Moderation: Veranstaltungen (Hochzeiten, Geburtstage), Schnitt.",
+gi_pc:"Mit einem Computer: Dokumente tippen, beim Schreiben eines Lebenslaufs oder eines Briefs helfen.",
+gEcho:"Du hast geschrieben: „{t}“. Das kann dir helfen, unter diesen Ideen zu wählen oder weitere zu finden, die zu dem passen, was du beherrschst.",
+gNone:"Sag uns, was du kannst (Kästchen oder freier Text), um Ideen zu erhalten, die besser zu dir passen.",
+gJobMsg:"Dein Beruf ({j}) kann auch Ideen liefern: eine Dienstleistung rund um deinen Beruf, außerhalb deiner Arbeitszeit.",
+gHol:"Freie Tage und Urlaub eignen sich gut für einmalige Tätigkeiten (Veranstaltungen, Ferienkurse).",
+gHrs:"Mit etwa {h} Stunden {u} fang klein an: nur eine Tätigkeit auf einmal.",
+gRem1:"Lies vor dem Start deinen Arbeitsvertrag noch einmal: Eine zusätzliche Tätigkeit ist nicht immer erlaubt.",
+gRem2:"Überfordere dich nicht: Gönne dir Erholung. Diese Ideen können Einkommen bringen, aber nichts ist garantiert.",
+dataNote:"Daten erfasst am {d}. Quelle: Online-Artikel, die sich untereinander widersprechen. Nicht durch eine offizielle Quelle bestätigt.",
+rows:["Wohnen","Essen","Transport","Nebenkosten (Strom, Wasser, Internet)","Familie","Unvorhergesehenes","Freizeit","Sparen / Projekt"]}
+};
+var P=[30,20,10,7,5,5,8,15],MODES=["walk","taxi","minibus","bus","moto","car","ferry"],ALT=["taxi","minibus","bus","ferry"];
+var $=function(i){return document.getElementById(i)},NB="\u202f",lang="fr";
+var EXC=/^(AC|AN|BU|CP|CS|DD|DG|EA|EU|EZ|FX|IC|NT|QO|SU|TA|TP|UN|XA|XB|YD|YU|ZR|ZZ)$/;
+function T(k){return L[lang][k]}
+function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,NB)}
+function dg(s){return parseInt(String(s).replace(/\D/g,""),10)||0}
+function fill(s,v){return s.replace(/\{(\w+)\}/g,function(m,k){return v[k]})}
+function buildCountries(){
+ var sel=$("country"),old=sel.value||"CI",dn=new Intl.DisplayNames([lang],{type:"region"}),a=[],c,i,j,n;
+ for(i=65;i<91;i++)for(j=65;j<91;j++){c=String.fromCharCode(i,j);if(EXC.test(c))continue;try{n=dn.of(c)}catch(e){continue}if(n&&n!==c)a.push([c,n])}
+ a.sort(function(x,y){return x[1].localeCompare(y[1],lang)});
+ sel.innerHTML="";
+ a.forEach(function(x){var o=document.createElement("option");o.value=x[0];o.textContent=x[1];sel.appendChild(o)});
+ var o=document.createElement("option");o.value="OTHER";o.textContent=T("other");sel.appendChild(o);
+ sel.value=old;
+}
+function buildModes(){
+ var h="",k,had={};MODES.forEach(function(m){var e=$("m_"+m);had[m]=e&&e.checked});
+ MODES.forEach(function(m){h+='<label><input type="checkbox" id="m_'+m+'"'+(had[m]?" checked":"")+'>'+T("m_"+m)+"</label>"});
+ $("modes").innerHTML=h;
+}
+var WM=["mm","bank","cash","tontine"];
+function buildW(){
+ var h="",had={};WM.forEach(function(m){var e=$("w_"+m);had[m]=e&&e.checked});
+ WM.forEach(function(m){h+='<label><input type="checkbox" id="w_'+m+'"'+(had[m]?" checked":"")+'>'+T("wm_"+m)+"</label>"});
+ $("wmodes").innerHTML=h;
+}
+var GG={gt:["eve","wkd","off","hol"],gs:["cook","sew","it","fix","teach","sell","drive"],gm:["phone","pc","moto","car"]},GB={gt:"gtimes",gs:"gskills",gm:"gmat"};
+function buildG(){
+ Object.keys(GG).forEach(function(k){
+  var h="",had={};GG[k].forEach(function(m){var e=$(k+"_"+m);had[m]=e&&e.checked});
+  GG[k].forEach(function(m){h+='<label><input type="checkbox" id="'+k+"_"+m+'"'+(had[m]?" checked":"")+'>'+T(k+"_"+m)+"</label>"});
+  $(GB[k]).innerHTML=h;
+ });
+}
+function gOn(id){var e=$(id);return!!(e&&e.checked)}
+var GK={cook:/cuisin|p[aâ]tiss|g[aâ]teau|restaur|traiteur|cook|bak|cocin|repost|pastel|koch|back|k[üu]e?che/i,sew:/coutur|coud|coser|costur|tailleur|tissu|retouch|brod|sew|tailor|n[äa]e?h|schneider/i,it:/inform|ordinateur|ordenador|logiciel|code|program|r[eé]seau|excel|word|graphi|design|comput|software|dise[ñn]|sistemas/i,fix:/r[eé]par|[eé]lectri|elektr|plomb|fontaner|klempner|m[eé]cani|mechani|soudur|ma[cç]on|menuis|peintur|repair|plumb|carpinter/i,teach:/cours|clase|enseign|ense[ñn]|prof|soutien|langue|idioma|math|anglais|forma|teach|tutor|nachhilfe|unterricht|lehr|sprach/i,sell:/vend|venta|commerce|comercio|n[eé]goc|march[eé]|mercado|boutique|tienda|sell|shop|trade|verkauf|handel|markt/i,drive:/chauffeur|chofer|conduc|livr|repart|moto|conduit|permis|driv|deliver|fahr|liefer/i,beauty:/coiff|peluquer|tresse|trenza|beaut|belleza|maquill|hair|braid|make-?up|friseur|frisur|zopf|schmink/i,media:/photo|foto|vid[eé]o|v[ií]deo|montage|musique|m[uú]sica|\bdj\b|animat|music|musik|video/i};
+function applyLang(){
+ lang=$("lang").value;document.documentElement.lang=lang;
+ document.querySelectorAll("[data-i]").forEach(function(e){e.textContent=T(e.getAttribute("data-i"))});
+ document.querySelectorAll("[data-ph]").forEach(function(e){e.placeholder=T(e.getAttribute("data-ph"))});
+ buildCountries();buildModes();buildW();buildG();fillPer();
+ if($("p3").classList.contains("on"))render();
+}
+function show(n){
+ document.querySelectorAll(".pg").forEach(function(e){e.classList.remove("on")});
+ $("p"+n).classList.add("on");
+ if(n===3)render();
+ window.scrollTo(0,0);
+}
+function check(){$("n1").disabled=!(dg($("salary").value)>0)}
+function money(e){var n=dg(e.target.value);e.target.value=n?fmt(n):"";check()}
+function mo(v,p,d){return p==="d"?v*(d||30):p==="w"?v*52/12:p==="y"?v/12:v}
+function dm(n,u){return u==="w"?n*12/52:u==="y"?n*12:n}
+function calc(){
+ var s=mo(dg($("salary").value),$("p_salary").value),k=dg($("kids").value),pct=P.slice(),add=Math.min(k*2,6);
+ pct[1]+=add;pct[7]-=add;
+ var rt=dg($("rent").value),fd=dg($("foodday").value),td=dg($("tday").value),fm=dg($("famamt").value);
+ var act=[rt?mo(rt,$("p_rent").value):null,fd?mo(fd,$("p_foodday").value,30):null,td?mo(td,$("p_tday").value,dg($("tdays").value)||22):null,null,fm?mo(fm,$("p_famamt").value):null,null,null,null];
+ return{s:s,pct:pct,act:act};
+}
+/* DONNEES PAR PAYS : séparées de la logique, pour être déplacées plus tard dans une base de données en ligne.
+   updated = date de saisie. rent = [loyer minimum, loyer maximum] en FCFA par mois, 2 pièces. Aucune donnée n'est officielle ici. */
+var DATA={CI:{updated:"2026-12-09",rent:{"abobo":[40000,80000],"yopougon":[50000,100000],"cocody angre":[80000,130000],"cocody deux plateaux":[100000,170000],"cocody riviera":[150000,250000],"marcory":[100000,180000]}}};
+function norm(x){return x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[-–]/g," ").replace(/\s+/g," ").trim()}
+var FIX={},WHY={};
+function render(){
+ var r=calc(),cur=$("cur").value||"",s=r.s,i,fs=0,B=0,h="",R,amt=[];
+ $("resSub").textContent=T("resSub")+fmt(s)+" "+cur+" "+T("pm");
+ for(i=0;i<8;i++){if(FIX[i]&&r.act[i])fs+=r.act[i];else B+=r.pct[i]}
+ var dT=dg($("debtT").value),dbt=dg($("debt").value)?mo(dg($("debt").value),$("p_debt").value):0,dN=dm(dg($("dnum").value),$("dunit").value),auto=false;if(dT&&dN&&!dbt){dbt=Math.ceil(dT/dN);auto=true}fs+=dbt;R=Math.max(s-fs,0);
+ for(i=0;i<8;i++)amt[i]=(FIX[i]&&r.act[i])?r.act[i]:(B?R*r.pct[i]/B:0);
+ for(i=0;i<8;i++){
+  h+='<div class="ln'+(i===7?" sv":"")+'"><div class="l1"><span>'+T("rows")[i]+"</span><b>"+fmt(amt[i])+" "+cur+'</b></div><div class="l2">'+Math.round(amt[i]/s*100)+" %"+(r.act[i]?" · "+T("actual")+" : "+fmt(r.act[i])+" "+cur:"")+"</div>";
+  h+="</div>";
+ }
+ if(dbt)h+='<div class="ln"><div class="l1"><span>'+T("debtL")+"</span><b>"+fmt(dbt)+" "+cur+'</b></div><div class="l2">'+Math.round(dbt/s*100)+" %</div></div>";
+ $("tbl").innerHTML=h;
+ document.querySelectorAll(".fx").forEach(function(e){e.addEventListener("change",function(){FIX[e.getAttribute("data-k")]=e.checked;render()})});
+ document.querySelectorAll(".why").forEach(function(e){e.addEventListener("change",function(){WHY[e.getAttribute("data-k")]=e.value;render()})});
+ var g=[],used={};MODES.forEach(function(m){used[m]=$("m_"+m)&&$("m_"+m).checked});
+ if(fs>s)g.push(T("over"));
+ [0,1,2,4].forEach(function(i){
+  if(!r.act[i])return;
+  var pa=r.act[i]/s*100,pp=amt[i]/s*100,x;
+  if(FIX[i]){
+   x=fill(T("fixed"),{p:T("rows")[i],a:fmt(r.act[i]),c:cur});
+   if(WHY[i])x+=" ("+WHY[i]+")";
+   x+=" "+T("f"+i);
+   if(i===2){var al=ALT.filter(function(m){return!used[m]}).map(function(m){return T("m_"+m)});if(al.length)x+=" "+T("i2")+al.join(", ")+"."}
+   g.push(x);
+  }else if(pa>pp*1.15){
+   x=fill(T("sugg"),{a:fmt(r.act[i]),c:cur,pa:Math.round(pa),p:T("rows")[i],pp:Math.round(pp),m:fmt(amt[i])});
+   if(i===0||i===1)x+=" "+T("i"+i);
+   if(i===2){var al2=ALT.filter(function(m){return!used[m]}).map(function(m){return T("m_"+m)});if(al2.length)x+=" "+T("i2")+al2.join(", ")+"."}
+   g.push(x);
+  }
+ });
+ var rg=$("country").value==="CI"?DATA.CI.rent[norm($("commune").value)]:null;
+ if(rg){var rr=r.act[0];g.push(fill(T("rentRange"),{z:$("commune").value.trim(),a:fmt(rg[0]),b:fmt(rg[1]),pa:Math.round(rg[0]/s*100),pb:Math.round(rg[1]/s*100)})+(rr&&rr>rg[1]?" "+fill(T("rentAbove"),{r:fmt(rr)}):"")+" "+fill(T("dataNote"),{d:new Date(DATA.CI.updated).toLocaleDateString(lang,{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}))}
+ var yr=function(n){return n>=12?"(≈ "+(n/12).toFixed(1)+" "+T("yrs")+")":""},an=[];
+ if(dT){
+  var rt=dT/s;
+  an.push(fill(T(rt>6?"dHigh":rt>3?"dMid":"dLow"),{t:fmt(dT),c:cur,r:rt.toFixed(1)}));
+  if(dbt){
+   var nB=Math.ceil(dT/dbt),pA=dbt+amt[7]+amt[6]/2,nA=Math.ceil(dT/pA),xx=s*0.1,nC=Math.ceil(dT/(dbt+xx));
+   if(auto)an.push(fill(T("dNeed"),{t:fmt(dT),c:cur,d:Math.round(dN*10)/10,m:fmt(dbt)}));else if(dN&&dbt*dN<dT*0.99)an.push(fill(T("dShort"),{d:Math.round(dN*10)/10,m:fmt(dT/dN),c:cur}));
+   if(dbt/s>0.33)an.push(fill(T("dRatio"),{m:fmt(dbt),c:cur,p:Math.round(dbt/s*100)}));
+   an.push(fill(T("dTime"),{m:fmt(dbt),c:cur,n:nB,y:yr(nB)}));
+   an.push(fill(T("planA"),{s:fmt(amt[7]),l:fmt(amt[6]/2),c:cur,t:fmt(pA),n:nA,y:yr(nA)}));
+   an.push(fill(T("planB"),{n:nB,y:yr(nB)}));
+   an.push(fill(T("planC"),{s:fmt(amt[7]),c:cur,x:fmt(xx),n:nC,y:yr(nC)}));
+  }else an.push(fill(T("dNoM"),{m:fmt(dT/24),c:cur}));
+  an.push(T("dEnd"));
+ }
+ $("anH").style.display=an.length?"block":"none";
+ $("an").innerHTML=an.map(function(){return'<div class="sg"></div>'}).join("");
+ document.querySelectorAll("#an .sg").forEach(function(e,j){e.textContent=an[j]});
+ var any=r.act.some(function(x){return x});
+ if(!g.length)g.push(any?T("ok"):T("none"));
+ var pj=dg($("proj").value),pm=dm(dg($("pmonths").value),$("punit").value);
+ if(pj&&amt[7]>0){var n=Math.ceil(pj/amt[7]);g.push(fill(T("projMsg"),{m:fmt(amt[7]),c:cur,t:fmt(pj),n:n,y:n>=12?"(≈ "+(n/12).toFixed(1)+" "+T("yrs")+")":""}))}
+ if(pj&&pm){var need=pj/pm;g.push(amt[7]>=need?T("projOk"):fill(T("projNeed"),{d:Math.round(pm*10)/10,m:fmt(need),c:cur})+" "+T("projGap"))}
+ $("sugg").innerHTML=g.map(function(){return'<div class="sg"></div>'}).join("");
+ document.querySelectorAll("#sugg .sg").forEach(function(e,j){e.textContent=g[j]});
+ var wa=[],wc=WM.filter(function(m){return $("w_"+m)&&$("w_"+m).checked}).length+($("wother").value.trim()?1:0),wA=dg($("wamt").value),wD=dm(dg($("wnum").value),$("wunit").value);
+ wa.push(T("wa0"),T("wa1"));
+ if(wc<2)wa.push(T("wa2"));
+ if($("w_cash")&&$("w_cash").checked)wa.push(T("wa3"));
+ if($("w_tontine")&&$("w_tontine").checked)wa.push(T("wa4"));
+ if($("wtheft").value==="y")wa.push(T("wa5"));
+ if(wA&&wD>=6)wa.push(fill(T("wa6"),{a:fmt(wA),c:cur,d:Math.round(wD*10)/10}));
+ if(pj)wa.push(T("wa7"));
+ wa.push(T("wEnd"));
+ $("wadv").innerHTML=wa.map(function(){return'<div class="sg"></div>'}).join("");
+ document.querySelectorAll("#wadv .sg").forEach(function(e,j){e.textContent=wa[j]});
+ var ga=[],gtx=$("gtext").value.trim(),gj=$("gjob").value.trim(),gh=dg($("ghours").value),gset={},gany=gj||gtx||gh||$("gtools").value.trim()||Object.keys(GG).some(function(k){return GG[k].some(function(m){return gOn(k+"_"+m)})});
+ if(gany){
+  GG.gs.forEach(function(m){if(gOn("gs_"+m))gset[m]=1});
+  Object.keys(GK).forEach(function(m){if(gtx&&GK[m].test(gtx))gset[m]=1});
+  if(gOn("gm_moto")||gOn("gm_car"))gset.drive=1;
+  var gord=["cook","sew","it","fix","teach","sell","drive","beauty","media"],gi=gord.filter(function(m){return gset[m]});
+  if(gOn("gm_pc")&&!gset.it)gi.push("pc");
+  gi.forEach(function(m){ga.push(T("gi_"+m))});
+  if(gtx)ga.push(fill(T("gEcho"),{t:gtx}));
+  if(!gi.length)ga.push(T("gNone"));
+  if(gj)ga.push(fill(T("gJobMsg"),{j:gj}));
+  if(gOn("gt_off")||gOn("gt_hol"))ga.push(T("gHol"));
+  if(gh)ga.push(fill(T("gHrs"),{h:gh,u:$("gunit").options[$("gunit").selectedIndex].text}));
+  ga.push(T("gRem1"),T("gRem2"));
+ }
+ $("gH").style.display=ga.length?"block":"none";
+ $("gadv").innerHTML=ga.map(function(){return'<div class="sg"></div>'}).join("");
+ document.querySelectorAll("#gadv .sg").forEach(function(e,j){e.textContent=ga[j]});
+}
+$("salary").addEventListener("input",money);
+document.querySelectorAll(".mny").forEach(function(e){e.addEventListener("input",money)});
+$("lang").addEventListener("change",applyLang);
+$("country").addEventListener("change",function(){
+ var o=this.value==="OTHER";$("countryOther").style.display=o?"block":"none";
+ $("cur").value=this.value==="CI"?"FCFA":"";
+});
+var PER={salary:["m","w","y"],rent:["m","w","y"],foodday:["d","w","m"],tday:["d","w","m"],famamt:["m","w","y"],debt:["m","w","y"]};
+function fillPer(){Object.keys(PER).forEach(function(id){var sel=$("p_"+id),old=sel.value||PER[id][0];sel.innerHTML=PER[id].map(function(k){return'<option value="'+k+'">'+T("per_"+k)+"</option>"}).join("");sel.value=old})}
+Object.keys(PER).forEach(function(id){var e=$(id),row=document.createElement("div");row.className="row";e.parentNode.insertBefore(row,e);row.appendChild(e);var sel=document.createElement("select");sel.id="p_"+id;sel.className="per";row.appendChild(sel)});
+applyLang();
+</script>
+</body>
+</html>
