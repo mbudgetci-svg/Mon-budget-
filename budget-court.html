@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mon budget – ton conseiller pour gérer ton argent</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E7A4C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#F6F7F3;--card:#fff;--ink:#16231B;--mute:#5C6B61;--line:#DDE3DA;--green:#1E7A4C;--orange:#D9631A;--red:#B3261E;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#101A14;--card:#1A261E;--ink:#EEF3EC;--mute:#A3B1A6;--line:#2C3B31;--green:#4CC38A;--orange:#F08A4B;--red:#FF8A80;--on:#0E1A12}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+main{max-width:560px;margin:0 auto;padding:18px 18px 56px}
+.pg{display:none}.pg.on{display:block}
+.top{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-weight:700;color:var(--green)}
+.prog{height:6px;background:var(--line);border-radius:6px;margin:0 0 18px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--orange);width:0;transition:width .4s}
+h1{font-size:2rem;line-height:1.12;margin:6px 0 12px;letter-spacing:-.02em}
+h2{font-size:1.5rem;line-height:1.2;margin:6px 0 10px}
+h3{font-size:1.05rem;margin:22px 0 8px;color:var(--green)}
+p{margin:0 0 12px}.mute{color:var(--mute)}.sm{font-size:.9rem}
+.kick{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);font-weight:700;margin:6px 0 0}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.bar{display:flex;height:28px;border-radius:14px;overflow:hidden;background:var(--line);margin:8px 0 10px}
+.bar i{display:block;height:100%;width:0;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.how{list-style:none;padding:0;margin:16px 0}
+.how li{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
+.how b{flex:0 0 34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center}
+label.f{display:block;font-weight:600;margin:16px 0 6px}
+input[type=text],input[type=number],select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px}
+input:focus,select:focus,button:focus-visible,.chip:focus-within{outline:3px solid var(--orange);outline-offset:1px}
+.big{font-size:1.7rem;font-weight:800}
+.row{display:flex;gap:8px}.row>*{flex:1}.row>.per{flex:0 0 40%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:block;position:relative}
+.chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chip span{display:block;padding:11px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-weight:600}
+.chip input:checked+span{background:var(--green);color:var(--on);border-color:var(--green)}
+.chips.col .chip{flex:1 1 100%}.chips.col .chip span{border-radius:12px}
+.btn{width:100%;margin-top:20px;padding:15px;border:none;border-radius:12px;background:var(--green);color:var(--on);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--green);border:1.5px solid var(--green)}
+.btn:disabled{opacity:.45}
+.lnk{background:none;border:none;color:var(--green);font:inherit;font-weight:700;padding:12px 0;cursor:pointer}
+.lg{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.lg:last-child{border:none}
+.lg i{width:12px;height:12px;border-radius:50%;flex:0 0 12px}
+.lg span{flex:1}.lg b{white-space:nowrap}.lg em{font-style:normal;color:var(--mute);font-size:.85rem;margin-right:4px}
+.dg{border-left:6px solid var(--line)}.dg.ok{border-color:var(--green)}.dg.mid{border-color:var(--orange)}.dg.bad{border-color:var(--red)}
+.dg h4{margin:0 0 4px;font-size:.95rem}.dg .v{font-size:1.4rem;font-weight:800}
+.dg.ok .v{color:var(--green)}.dg.mid .v{color:var(--orange)}.dg.bad .v{color:var(--red)}
+.xr{display:flex;gap:6px;margin:0 0 8px}.xr input[type=text]{flex:2}.xr input.n{flex:2}.xr select{flex:1.2}
+.q{display:block;width:100%;text-align:left;margin:0 0 8px;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.ans{border-left:6px solid var(--orange)}
+details{margin:14px 0}summary{cursor:pointer;font-weight:700;color:var(--green)}
+@media (prefers-reduced-motion:reduce){.bar i,.prog i{transition:none}}
+
+.pg.on{animation:pgIn .5s ease both}
+@keyframes pgIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.pg.on>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.rise{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*80ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.donut{position:relative;width:min(68vw,250px);margin:4px auto 12px;animation:breath 5s ease-in-out infinite}
+@keyframes breath{50%{transform:scale(1.035)}}
+.donut svg{width:100%;display:block;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:5.2;transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1)}
+.donut .dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dc b{font-size:1.45rem}.dc span{font-size:.78rem;color:var(--mute)}
+.dleg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 0}
+.dleg span{display:flex;align-items:center;gap:5px;font-size:.78rem;padding:3px 9px;border:1px solid var(--line);border-radius:999px;animation:rise .5s both;animation-delay:calc(var(--i)*110ms + 700ms)}
+.dleg i{width:9px;height:9px;border-radius:50%}
+#dtxt{transition:opacity .6s;text-align:center}#dtxt.fade{opacity:0}
+.btn:not(:disabled):not(.alt){animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,99,26,0)}50%{box-shadow:0 0 0 9px rgba(217,99,26,.2)}}
+.mt{height:8px;border-radius:8px;background:var(--line);margin:8px 0;overflow:hidden}
+.mt i{display:block;height:100%;width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.dg.ok .mt i{background:var(--green)}.dg.mid .mt i{background:var(--orange)}.dg.bad .mt i{background:var(--red)}
+textarea{width:100%;min-height:84px;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+#s6{text-align:center}#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.heart{font-size:3.4rem;animation:beat 1.4s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.logo{display:block;width:104px;height:104px;margin:4px auto 8px;border-radius:24px;box-shadow:0 10px 26px rgba(10,20,40,.3);animation:logoIn .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes logoIn{from{opacity:0;transform:scale(.7) rotate(-6deg)}to{opacity:1;transform:none}}
+.logo.sm2{width:76px;height:76px;border-radius:18px}
+.lsw{display:flex;justify-content:flex-end;gap:6px;margin:0 0 6px}
+.lb{font:inherit;font-weight:700;font-size:.8rem;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--mute);cursor:pointer}
+.lb.on{background:var(--green);border-color:var(--green);color:var(--on)}
+</style>
+</head>
+<body>
+<main>
+
+<div class="lsw" role="group" aria-label="Langue / Language"><button type="button" class="lb" data-l="fr" aria-label="Français">FR</button><button type="button" class="lb" data-l="en" aria-label="English">EN</button></div>
+
+<section class="pg on" id="s0">
+ <img class="logo" src="logo.png" alt="Mon budget" width="104" height="104">
+ <p class="kick" style="text-align:center" data-i="kick"></p>
+ <h1 data-i="h1"></h1>
+ <div class="card"><div class="donut"><svg viewBox="0 0 36 36" id="dsvg"></svg><div class="dc"><b id="dnum">0</b><span data-i="earned"></span></div></div><div class="dleg" id="dleg"></div><p id="dtxt" class="sm" style="margin:10px 0 0;min-height:4.2em"></p></div>
+ <ul class="how">
+  <li><b>1</b><span data-h="how1"></span></li>
+  <li><b>2</b><span data-h="how2"></span></li>
+  <li><b>3</b><span data-h="how3"></span></li>
+ </ul>
+ <div class="card sm" data-h="what"></div>
+ <button class="btn" onclick="go(1)" data-i="start"></button>
+ <p class="sm mute" style="margin-top:12px" data-i="priv"></p>
+</section>
+
+<section class="pg" id="s1">
+ <div class="top"><span data-i="step1"></span></div><div class="prog"><i style="width:33%"></i></div>
+ <h2 data-i="s1h"></h2>
+ <p class="mute sm" data-i="s1sub"></p>
+ <input type="text" id="amt" class="big" inputmode="numeric" data-ph="amtPh" autocomplete="off">
+ <label class="f" data-i="perQ"></label>
+ <div class="chips" id="per"><label class="chip"><input type="radio" name="per" value="d"><span data-i="perD"></span></label><label class="chip"><input type="radio" name="per" value="w"><span data-i="perW"></span></label><label class="chip"><input type="radio" name="per" value="m" checked><span data-i="perM"></span></label></div>
+ <div id="dpwBox" style="display:none"><label class="f" for="dpw" data-i="dpwQ"></label><input type="number" id="dpw" min="1" max="7" value="5" inputmode="numeric"></div>
+ <label class="chip" style="margin-top:16px"><input type="checkbox" id="var"><span data-i="varChip"></span></label>
+ <p class="sm mute" id="varNote" style="display:none;margin-top:6px" data-i="varNote"></p>
+ <label class="f" for="cur" data-i="curQ"></label><select id="cur"></select>
+ <button class="btn" id="n1" onclick="go(2)" disabled data-i="next"></button>
+ <button class="lnk" onclick="go(0)" data-i="back"></button>
+</section>
+
+<section class="pg" id="s2">
+ <div class="top"><span data-i="step2"></span></div><div class="prog"><i style="width:66%"></i></div>
+ <h2 data-i="s2h"></h2>
+ <div class="chips col" id="goal">
+  <label class="chip"><input type="radio" name="goal" value="q" checked><span data-i="g_q"></span></label>
+  <label class="chip"><input type="radio" name="goal" value="s"><span data-i="g_s"></span></label>
+  <label class="chip"><input type="radio" name="goal" value="b"><span data-i="g_b"></span></label>
+  <label class="chip"><input type="radio" name="goal" value="d"><span data-i="g_d"></span></label>
+  <label class="chip"><input type="radio" name="goal" value="r"><span data-i="g_r"></span></label>
+  <label class="chip"><input type="radio" name="goal" value="o"><span data-i="g_o"></span></label>
+ </div>
+ <input type="text" id="goalTxt" data-ph="goalPh" style="display:none;margin-top:8px">
+ <div id="gBox">
+  <label class="f" for="gAmt" data-i="gAmtQ"></label><input type="text" id="gAmt" inputmode="numeric" class="mny">
+  <label class="f" for="gNum" data-i="gNumQ"></label>
+  <div class="row"><input type="number" id="gNum" min="1" inputmode="numeric"><select id="gUnit" class="per"><option value="m" data-i="u_m"></option><option value="w" data-i="u_w"></option><option value="y" data-i="u_y"></option></select></div>
+ </div>
+ <button class="btn" onclick="go(3)" data-i="next"></button>
+ <button class="lnk" onclick="go(1)" data-i="back"></button>
+</section>
+
+<section class="pg" id="s3">
+ <div class="top"><span data-i="step3"></span></div><div class="prog"><i style="width:100%"></i></div>
+ <h2 data-i="s3h"></h2>
+ <p class="mute sm" data-i="s3sub"></p>
+ <div id="exp"></div>
+ <h3 data-i="otherH"></h3><div id="extra"></div>
+ <button class="lnk" onclick="addX()" data-i="addX"></button>
+ <details><summary data-i="debtSum"></summary>
+  <label class="f" for="dT" data-i="dTQ"></label><input type="text" id="dT" class="mny" inputmode="numeric">
+  <label class="f" for="dM" data-i="dMQ"></label><div class="row"><input type="text" id="dM" class="mny" inputmode="numeric"><select id="dP" class="per"></select></div>
+ </details>
+ <details><summary data-i="sharesSum"></summary><p class="sm" data-i="shares"></p></details>
+ <button class="btn" onclick="go(4)" data-i="seePlan"></button>
+ <button class="lnk" onclick="go(2)" data-i="back"></button>
+</section>
+
+<section class="pg" id="s4">
+ <h1 id="rT" data-i="planT"></h1>
+ <p class="mute" id="rSub"></p>
+ <h3 data-i="ruleH"></h3><div class="card sm" data-h="rule"></div>
+ <h3 data-i="whereH"></h3><div class="card"><div class="donut"><svg viewBox="0 0 36 36" id="rsvg"></svg><div class="dc"><b id="rnum">0</b><span id="rcur"></span></div></div><div id="rlist"></div></div>
+ <h3 data-i="diagH"></h3><div id="diag"></div>
+ <h3 data-i="advH"></h3><div id="adv"></div>
+ <h3 data-i="goalH"></h3><div id="goalR"></div>
+ <h3 data-i="plan3H"></h3><div id="plan"></div>
+ <button class="btn" onclick="go(5)" data-i="askBtn"></button>
+ <button class="btn alt" onclick="go(6)" data-i="finish"></button>
+ <details><summary data-i="wordsSum"></summary>
+  <p data-h="w1"></p>
+  <p data-h="w2"></p>
+  <p data-h="w3"></p>
+  <p data-h="w4"></p>
+ </details>
+ <p class="sm mute" data-i="disclaimer"></p>
+ <button class="lnk" onclick="go(3)" data-i="editAns"></button>
+</section>
+
+<section class="pg" id="s5">
+ <h2 data-i="s5h"></h2>
+ <p class="mute sm" data-i="s5sub"></p>
+ <textarea id="qt" data-ph="qPh"></textarea>
+ <button class="btn" id="qgo" type="button" data-i="ask"></button>
+ <div id="qa" style="margin-top:14px"></div>
+ <h3 data-i="examples"></h3><div id="qs"></div>
+ <button class="btn alt" onclick="go(4)" data-i="backPlan"></button>
+ <button class="btn" onclick="go(6)" data-i="finish"></button>
+</section>
+
+<section class="pg" id="s6">
+ <canvas id="conf"></canvas>
+ <img class="logo sm2" src="logo.png" alt="Mon budget" width="76" height="76">
+ <div class="heart">💚</div>
+ <h1 data-i="thanksH"></h1>
+ <p data-i="thanksP"></p>
+ <p class="sm mute" data-i="thanksP2"></p>
+ <button class="btn" id="shr" type="button" data-i="share"></button>
+ <button class="btn alt" onclick="go(1)" data-i="again"></button>
+</section>
+</main>
+
+<script>
+var $=function(i){return document.getElementById(i)},NB=" ";
+var lang=((navigator.language||"fr").toLowerCase().indexOf("en")===0)?"en":"fr";
+var L={
+fr:{
+title:"Mon budget – ton conseiller pour gérer ton argent",
+kick:"Ton conseiller pour gérer ton argent",
+h1:"Sache où va ton argent, et fais-le travailler pour tes projets.",
+earned:"FCFA gagnés",
+how1:"Dis-moi <strong>combien tu gagnes</strong>, par jour, par semaine ou par mois.",
+how2:"Dis-moi <strong>ce que tu veux réaliser</strong> : épargner, construire, rembourser…",
+how3:"Reçois ton <strong>plan</strong> : où va chaque franc, combien épargner, comment avancer. Puis pose-moi tes questions sur l’argent.",
+what:"<strong>C’est quoi un budget ?</strong> C’est un plan qui répartit ton argent entre tes besoins, ton épargne et tes projets, pour ne pas le dépenser sans y penser.",
+start:"Commencer (2 minutes)",
+priv:"Tes réponses restent sur ton téléphone. Rien n’est envoyé ni enregistré.",
+demo:"Sur {a} F gagnés {p} : environ {h} F pour se loger, {f} F pour manger et {s} F à mettre de côté.",
+dpm:"par mois",dpd:"par jour",dpw:"par semaine",
+step1:"Étape 1 sur 3",step2:"Étape 2 sur 3",step3:"Étape 3 sur 3",
+s1h:"Combien gagnes-tu ?",s1sub:"Un montant approximatif suffit.",amtPh:"Ex. 500 000",perQ:"C’est par…",perD:"Jour",perW:"Semaine",perM:"Mois",
+dpwQ:"Combien de jours travailles-tu par semaine ?",varChip:"Mon revenu change d’une période à l’autre",
+varNote:"Par prudence, on calcule ton plan sur 80 % de ce montant.",curQ:"Dans quelle monnaie es-tu payé ?",next:"Continuer",back:"Retour",
+s2h:"Que veux-tu réaliser ?",g_q:"Mieux gérer mon argent chaque mois",g_s:"Épargner pour un projet",g_b:"Construire ou acheter un terrain, une maison",g_d:"Rembourser mes dettes",g_r:"Préparer ma retraite",g_o:"Autre",
+goalPh:"Écris ton objectif",gAmtQ:"Combien faut-il ? (facultatif)",gNumQ:"Dans combien de temps ? (facultatif)",u_m:"mois",u_w:"semaines",u_y:"années",
+s3h:"Tes dépenses principales",s3sub:"Facultatif, mais plus tu en donnes, plus ton plan est précis. Laisse vide ce que tu ne veux pas dire.",
+ln0:"Logement (loyer)",ln1:"Transport",ln2:"Nourriture",ln3:"Charges : eau, électricité, internet, téléphone",
+per_d:"par jour",per_w:"par semaine",per_m:"par mois",per_y:"par an",
+otherH:"Autres dépenses",addX:"+ Ajouter une dépense",debtSum:"J’ai une dette",dTQ:"Montant total à rembourser",dMQ:"Ce que tu rembourses",
+sharesSum:"Voir les parts conseillées",shares:"Repères courants : logement 30 %, nourriture 20 %, transport 10 %, charges 8 %, imprévus 5 %, loisirs 7 %, épargne 15 %, autres 5 %. Si une part dépasse son repère, il reste moins pour épargner.",
+seePlan:"Voir mon plan",xName:"Nom (ex. école)",xAmt:"Montant",remove:"Retirer",
+planT:"Ton plan",ruleH:"La règle de répartition",
+rule:"Quand on reçoit un revenu, on le répartit en parts. Repères courants : <strong>logement 30 %, nourriture 20 %, transport 10 %, charges 8 %, imprévus 5 %, loisirs 7 %, épargne 15 %, autres 5 %</strong> (ajustés selon ton objectif). Si une part dépasse son repère, il reste moins pour épargner et réaliser tes projets.",
+whereH:"Où va ton argent",diagH:"Ton diagnostic",advH:"Nos conseils",goalH:"Ton objectif",plan3H:"Ton plan en 3 étapes",
+askBtn:"Poser une question",finish:"Terminer",wordsSum:"Mots simples",
+w1:"<strong>Épargne</strong> : l’argent que tu mets de côté au lieu de le dépenser.",
+w2:"<strong>Dette</strong> : de l’argent que tu dois rendre à quelqu’un.",
+w3:"<strong>Fonds d’urgence</strong> : une réserve pour les mauvaises surprises (maladie, panne, perte de revenu).",
+w4:"<strong>Dépenses de base</strong> : logement, nourriture, transport, charges (eau, électricité, internet, téléphone).",
+disclaimer:"Ce plan est une proposition basée sur tes réponses et sur des repères courants, pas une garantie ni un conseil financier personnalisé. Tu restes libre de choisir.",
+editAns:"Modifier mes réponses",
+sub1:"Revenu estimé : {a} {c} par mois.",sub2:"Revenu estimé : {a} {c} par mois. Plan calculé sur 80 % ({s} {c}), par prudence.",
+pm:"par mois",actual:"Actuel : ",debtLine:"Dette (mensualité)",pct:"{p} %",
+cat0:"Logement",cat1:"Nourriture",cat2:"Transport",cat3:"Charges",cat4:"Imprévus",cat5:"Loisirs",cat6:"Épargne",cat7:"Autres",
+dg1t:"Dépenses de base",dg1v:"{p} % de ton revenu",dg1a:"Bien : il reste de la place pour épargner.",dg1b:"Attention : la base prend beaucoup de place.",dg1c:"Trop élevé : il faut réduire ces dépenses ou gagner plus.",
+dg2t:"Ce qu’il te reste",dg2a:"Très bien : tu peux épargner régulièrement.",dg2b:"Peut mieux faire. Vise 15 % pour avancer sur tes projets.",dg2c:"Trop peu : au moindre problème, tu manques d’argent.",dg2d:"Tes dépenses dépassent ton revenu. Il faut les réduire en priorité.",
+dg3t:"Poids de ta dette",dg3a:"Gérable.",dg3b:"Attention : surveille-la.",dg3c:"Risqué : au-delà d’un tiers, c’est dangereux. Parle à ton créancier d’un étalement.",
+dgNote:"Repères courants, à adapter à ta situation.",diagEmpty:"Ajoute tes dépenses (étape 3) pour voir ton diagnostic.",add:"Ajouter",
+idea0:"Compare d’autres quartiers ou négocie le loyer au renouvellement.",idea1:"Cuisine plus à la maison et achète en quantité au marché.",idea2:"Regroupe tes trajets, essaie le bus, le bateau ou le covoiturage selon ton trajet.",idea3:"Surveille l’électricité et l’eau, et compare les forfaits internet et téléphone.",
+advTpl:"<strong>{n}</strong> : tu dépenses environ {a} {c} ({pa} %), au-dessus du repère normal de {p} %. Cela réduit ce que tu peux épargner. En revenant vers {p} % ({m} {c}), tu libères environ <strong>{d} {c}</strong> par mois. {i}",
+advOk:"Les dépenses que tu as indiquées respectent les repères normaux. Bravo !",advNone:"Indique tes dépenses pour recevoir des conseils précis.",advNote:"Rien n’est obligatoire : tu peux garder ce qui est indispensable pour toi.",
+gDebt1:"Dette de {t} {c} : avec {m} {c} par mois, tu finis en environ <strong>{n1} mois</strong>{y1} (hors intérêts éventuels). En ajoutant ton épargne proposée ({s} {c}), environ <strong>{n2} mois</strong>{y2}.",
+gDebt2:"Indique ce que tu rembourses (étape 3). Pour finir en 24 mois, il faudrait environ {m} {c} par mois.",
+gQ:"Suis ce plan pendant 3 mois, puis ajuste-le. L’important est de savoir où va chaque franc.",
+gMain:"<strong>Pour atteindre {g} {c} en {l}, il faut épargner environ {need} {c} par mois</strong> ({pn} % de ton revenu).",
+gOk:"✅ Ton épargne proposée ({sv} {c}) suffit : tu peux même y arriver un peu plus tôt, en environ {nS} mois{yS}.",
+gMid:"⚠️ C’est possible, mais il faut épargner plus que la proposition ({sv} {c}). Réduis tes loisirs et tes autres dépenses : tu peux monter jusqu’à environ {mx} {c} par mois.",
+gHard:"⛔ C’est très difficile avec ce revenu : même en réduisant tout ce qui n’est pas essentiel, tu peux épargner environ {mx} {c} par mois. À ce rythme, il te faudrait environ <strong>{nM} mois</strong>{yM}. Pour tenir ton délai, il faudrait gagner environ <strong>{df} {c}</strong> de plus par mois, ou allonger le délai.",
+gCmp:"À titre de comparaison : avec l’épargne proposée seule ({sv} {c}), tu atteindrais cet objectif en environ {nS} mois{yS}.",
+gNoDelay:"Avec {sv} {c} épargnés par mois, tu atteins {g} {c} en environ <strong>{nS} mois</strong>{yS}. En réduisant tes loisirs et tes autres dépenses (épargne jusqu’à {mx} {c}), environ {nM} mois{yM}. Ajoute un délai pour savoir combien épargner chaque mois.",
+gNoMargin:"Tes dépenses laissent peu de marge pour épargner. Commence par réduire les postes qui dépassent les repères.",
+gNoAmt:"Indique le montant (étape 2) pour savoir en combien de temps tu y arrives.",
+gRet:"Pour la retraite, la régularité compte plus que le montant : commence tôt, même petit.",
+gFund:"<strong>Fonds d’urgence</strong> : une réserve pour les imprévus. Objectif : 3 mois de dépenses de base, soit <strong>{fu} {c}</strong>. Avec {sv} {c} épargnés par mois, il te faut environ {n} mois.",
+pl1:"<strong>1.</strong> Dès que tu reçois de l’argent, mets de côté avant de dépenser : sur chaque {a} {c} gagnés ({L}), garde environ <strong>{pay} {c}</strong> ({sh} %).",
+pl2d:"<strong>2.</strong> Paie ta dette en priorité et évite d’en prendre une nouvelle. Ensuite, construis un petit fonds d’urgence.",
+pl2n:"<strong>2.</strong> Construis ton fonds d’urgence avant les gros projets, puis oriente ton épargne vers ton objectif.",
+pl3:"<strong>3.</strong> Une fois par mois, regarde ce qui a changé (revenu, dépenses) et ajuste ton plan.",
+labM:"mois",labMs:"mois",labW:"semaine",labWs:"semaines",labY:"an",labYs:"ans",yrs:" (≈ {y} ans)",dec:",",
+s5h:"Pose ta question",s5sub:"Écris ta question avec tes mots, ou choisis un exemple.",qPh:"Ex. Comment économiser 5 millions en 5 ans ?",ask:"Demander",examples:"Des exemples",backPlan:"Retour à mon plan",
+qGen:"Conseil général, pas un conseil financier personnalisé.",qNoT:"Bonne question !",
+qNoP:"Je n’ai pas encore de réponse prête pour celle-ci. Un assistant capable de répondre à toutes les questions sur l’argent et les projets est prévu. En attendant, tu peux nous envoyer ta question : elle nous aidera à améliorer l’application.",
+qNoL:"Envoyer ma question",mailSubj:"Question pour Mon budget",
+thanksH:"Merci d’avoir utilisé Mon budget !",thanksP:"Nous espérons t’avoir donné des idées pour mieux gérer ton argent et réaliser tes projets. Chaque petit pas compte : continue, un franc à la fois.",
+thanksP2:"Reviens quand ta situation change : ton plan peut évoluer avec toi.",share:"Partager l’application",copied:"Lien copié",again:"Refaire un plan",shareText:"Ton conseiller pour gérer ton argent",
+q_where:"Où garder mon argent ?",a_where:"Pour les dépenses de tous les jours, le mobile money est pratique, mais vérifie les plafonds et les frais, et n’y garde que ce qu’il te faut pour quelques semaines. Pour l’épargne et les gros montants, un compte bancaire ou un compte d’épargne est généralement plus sûr. Évite de garder beaucoup de liquide chez toi. Ne mets pas tout au même endroit, et ne donne jamais tes codes à personne.",
+q_debt:"Comment rembourser ma dette plus vite ?",a_debt:"Liste toutes tes dettes avec le montant, ce que tu paies et le coût (intérêts). Rembourse en priorité celle qui coûte le plus cher, en continuant de payer le minimum des autres. Évite d’en prendre de nouvelles. Si tu n’y arrives pas, parle à ton créancier : un étalement vaut mieux qu’un retard. Tout ce que tu peux couper ou gagner en plus peut aller à la dette.",
+q_earn:"Comment gagner un peu plus ?",a_earn:"Pars de ce que tu sais déjà faire : un petit service, de la vente, un dépannage, des cours. Commence petit, teste avec quelques clients, et ne dépasse pas le temps que tu peux donner sans t’épuiser. Vérifie que ton contrat de travail autorise une activité à côté. Ces revenus ne sont jamais garantis.",
+q_irr:"Mon revenu change : que faire ?",a_irr:"Base ton budget sur les périodes faibles, pas sur les meilleures. Les bons jours, mets de côté plus que d’habitude. Construis un fonds d’urgence d’au moins 3 mois de dépenses de base. Sépare l’argent de ton activité de ton argent personnel.",
+q_scam:"Comment éviter les arnaques ?",a_scam:"Ne donne jamais ton code secret ni un code reçu par SMS, même à quelqu’un qui dit venir de ta banque ou de ton opérateur. Méfie-toi des gains faciles et des promesses de doubler ton argent. Vérifie toujours l’identité de la personne par un autre moyen avant d’envoyer de l’argent.",
+q_sav:"C’est quoi l’épargne ?",a_sav:"L’épargne, c’est l’argent que tu mets de côté au lieu de le dépenser. Elle sert à faire face aux imprévus et à financer tes projets. Même une petite somme mise de côté régulièrement finit par compter.",
+q_how:"Combien épargner par mois ?",a_how:"Un repère courant : au moins 10 à 20 % de ton revenu. Si c’est trop, commence par 5 % et augmente peu à peu. L’important est la régularité : mets de côté dès que tu reçois ton argent, avant de dépenser.",
+q_emg:"C’est quoi un fonds d’urgence ?",a_emg:"C’est une réserve pour les mauvaises surprises (maladie, panne, perte de revenu). Objectif courant : 3 mois de dépenses de base. Garde-le dans un endroit facile d’accès, séparé de ton argent du quotidien.",
+q_bud:"Comment faire un budget ?",a_bud:"1) Note ton revenu. 2) Liste tes dépenses de base (logement, nourriture, transport, charges). 3) Mets ton épargne de côté en premier. 4) Ce qui reste sert aux loisirs et aux autres dépenses. 5) Vérifie chaque mois et ajuste.",
+q_low:"Comment épargner quand je gagne peu ?",a_low:"Commence très petit, par exemple 5 % de chaque gain, mais à chaque fois. Repère les dépenses qui reviennent souvent et que tu peux réduire. Garde d’abord un petit fonds d’urgence, puis vise tes projets. La régularité compte plus que le montant."
+},
+en:{
+title:"Mon budget – your guide to managing your money",
+kick:"Your guide to managing your money",
+h1:"Know where your money goes, and make it work for your goals.",
+earned:"FCFA earned",
+how1:"Tell me <strong>how much you earn</strong>, per day, per week or per month.",
+how2:"Tell me <strong>what you want to achieve</strong>: save, build, repay…",
+how3:"Get your <strong>plan</strong>: where every franc goes, how much to save, how to move forward. Then ask me your questions about money.",
+what:"<strong>What is a budget?</strong> It is a plan that splits your money between your needs, your savings and your goals, so you don’t spend it without thinking.",
+start:"Start (2 minutes)",
+priv:"Your answers stay on your phone. Nothing is sent or saved.",
+demo:"Out of {a} F earned {p}: about {h} F for housing, {f} F for food and {s} F to set aside.",
+dpm:"per month",dpd:"per day",dpw:"per week",
+step1:"Step 1 of 3",step2:"Step 2 of 3",step3:"Step 3 of 3",
+s1h:"How much do you earn?",s1sub:"An approximate amount is enough.",amtPh:"E.g. 500,000",perQ:"That is per…",perD:"Day",perW:"Week",perM:"Month",
+dpwQ:"How many days do you work per week?",varChip:"My income changes from one period to the next",
+varNote:"To be safe, your plan is calculated on 80% of this amount.",curQ:"What currency are you paid in?",next:"Continue",back:"Back",
+s2h:"What do you want to achieve?",g_q:"Manage my money better each month",g_s:"Save for a goal",g_b:"Build or buy land or a house",g_d:"Repay my debts",g_r:"Prepare for retirement",g_o:"Other",
+goalPh:"Write your goal",gAmtQ:"How much do you need? (optional)",gNumQ:"In how much time? (optional)",u_m:"months",u_w:"weeks",u_y:"years",
+s3h:"Your main expenses",s3sub:"Optional, but the more you give, the more accurate your plan. Leave blank what you don’t want to say.",
+ln0:"Housing (rent)",ln1:"Transport",ln2:"Food",ln3:"Bills: water, electricity, internet, phone",
+per_d:"per day",per_w:"per week",per_m:"per month",per_y:"per year",
+otherH:"Other expenses",addX:"+ Add an expense",debtSum:"I have a debt",dTQ:"Total amount to repay",dMQ:"What you repay",
+sharesSum:"See suggested shares",shares:"Common benchmarks: housing 30%, food 20%, transport 10%, bills 8%, emergencies 5%, leisure 7%, savings 15%, other 5%. If one share goes above its benchmark, less is left for saving.",
+seePlan:"See my plan",xName:"Name (e.g. school)",xAmt:"Amount",remove:"Remove",
+planT:"Your plan",ruleH:"The sharing rule",
+rule:"When you receive income, you split it into shares. Common benchmarks: <strong>housing 30%, food 20%, transport 10%, bills 8%, emergencies 5%, leisure 7%, savings 15%, other 5%</strong> (adjusted to your goal). If one share goes above its benchmark, less is left to save and reach your goals.",
+whereH:"Where your money goes",diagH:"Your diagnosis",advH:"Our advice",goalH:"Your goal",plan3H:"Your 3-step plan",
+askBtn:"Ask a question",finish:"Finish",wordsSum:"Simple words",
+w1:"<strong>Savings</strong>: the money you set aside instead of spending it.",
+w2:"<strong>Debt</strong>: money you must give back to someone.",
+w3:"<strong>Emergency fund</strong>: a reserve for bad surprises (illness, breakdown, loss of income).",
+w4:"<strong>Basic expenses</strong>: housing, food, transport, bills (water, electricity, internet, phone).",
+disclaimer:"This plan is a suggestion based on your answers and common benchmarks, not a guarantee or personalised financial advice. You remain free to choose.",
+editAns:"Edit my answers",
+sub1:"Estimated income: {a} {c} per month.",sub2:"Estimated income: {a} {c} per month. Plan calculated on 80% ({s} {c}), to be safe.",
+pm:"per month",actual:"Current: ",debtLine:"Debt (monthly payment)",pct:"{p}%",
+cat0:"Housing",cat1:"Food",cat2:"Transport",cat3:"Bills",cat4:"Emergencies",cat5:"Leisure",cat6:"Savings",cat7:"Other",
+dg1t:"Basic expenses",dg1v:"{p}% of your income",dg1a:"Good: there is room to save.",dg1b:"Careful: the basics take a lot of room.",dg1c:"Too high: you need to cut these expenses or earn more.",
+dg2t:"What is left for you",dg2a:"Very good: you can save regularly.",dg2b:"Could be better. Aim for 15% to move forward on your goals.",dg2c:"Too little: at the first problem, you run short of money.",dg2d:"Your expenses exceed your income. Reduce them first.",
+dg3t:"Weight of your debt",dg3a:"Manageable.",dg3b:"Careful: keep an eye on it.",dg3c:"Risky: above one third, it is dangerous. Talk to your creditor about spreading the payments.",
+dgNote:"Common benchmarks, to adapt to your situation.",diagEmpty:"Add your expenses (step 3) to see your diagnosis.",add:"Add",
+idea0:"Compare other neighbourhoods or negotiate the rent at renewal.",idea1:"Cook more at home and buy in bulk at the market.",idea2:"Group your trips, try the bus, the boat or carpooling depending on your route.",idea3:"Watch your electricity and water, and compare internet and phone plans.",
+advTpl:"<strong>{n}</strong>: you spend about {a} {c} ({pa}%), above the normal benchmark of {p}%. This reduces what you can save. By going back towards {p}% ({m} {c}), you free up about <strong>{d} {c}</strong> per month. {i}",
+advOk:"The expenses you entered respect the normal benchmarks. Well done!",advNone:"Enter your expenses to get specific advice.",advNote:"Nothing is mandatory: you can keep what is essential for you.",
+gDebt1:"Debt of {t} {c}: with {m} {c} per month, you finish in about <strong>{n1} months</strong>{y1} (not counting possible interest). Adding your suggested savings ({s} {c}), about <strong>{n2} months</strong>{y2}.",
+gDebt2:"Enter what you repay (step 3). To finish in 24 months, you would need about {m} {c} per month.",
+gQ:"Follow this plan for 3 months, then adjust it. What matters is knowing where every franc goes.",
+gMain:"<strong>To reach {g} {c} in {l}, you need to save about {need} {c} per month</strong> ({pn}% of your income).",
+gOk:"✅ Your suggested savings ({sv} {c}) are enough: you can even get there a little earlier, in about {nS} months{yS}.",
+gMid:"⚠️ It is possible, but you need to save more than the suggestion ({sv} {c}). Cut your leisure and other spending: you can go up to about {mx} {c} per month.",
+gHard:"⛔ This is very hard with this income: even by cutting everything non-essential, you can save about {mx} {c} per month. At this pace, it would take about <strong>{nM} months</strong>{yM}. To meet your deadline, you would need to earn about <strong>{df} {c}</strong> more per month, or extend the deadline.",
+gCmp:"For comparison: with the suggested savings alone ({sv} {c}), you would reach this goal in about {nS} months{yS}.",
+gNoDelay:"With {sv} {c} saved per month, you reach {g} {c} in about <strong>{nS} months</strong>{yS}. By cutting leisure and other spending (saving up to {mx} {c}), about {nM} months{yM}. Add a deadline to find out how much to save each month.",
+gNoMargin:"Your expenses leave little room to save. Start by reducing the items that exceed the benchmarks.",
+gNoAmt:"Enter the amount (step 2) to find out how long it will take.",
+gRet:"For retirement, regularity matters more than the amount: start early, even small.",
+gFund:"<strong>Emergency fund</strong>: a reserve for the unexpected. Goal: 3 months of basic expenses, that is <strong>{fu} {c}</strong>. With {sv} {c} saved per month, you need about {n} months.",
+pl1:"<strong>1.</strong> As soon as you receive money, set aside before spending: out of every {a} {c} earned ({L}), keep about <strong>{pay} {c}</strong> ({sh}%).",
+pl2d:"<strong>2.</strong> Pay off your debt first and avoid taking a new one. Then build a small emergency fund.",
+pl2n:"<strong>2.</strong> Build your emergency fund before big projects, then direct your savings to your goal.",
+pl3:"<strong>3.</strong> Once a month, look at what has changed (income, expenses) and adjust your plan.",
+labM:"month",labMs:"months",labW:"week",labWs:"weeks",labY:"year",labYs:"years",yrs:" (≈ {y} years)",dec:".",
+s5h:"Ask your question",s5sub:"Write your question in your own words, or pick an example.",qPh:"E.g. How can I save 5 million in 5 years?",ask:"Ask",examples:"Examples",backPlan:"Back to my plan",
+qGen:"General advice, not personalised financial advice.",qNoT:"Good question!",
+qNoP:"I don’t have a ready answer for this one yet. An assistant able to answer all questions about money and goals is planned. In the meantime, you can send us your question: it will help us improve the app.",
+qNoL:"Send my question",mailSubj:"Question for Mon budget",
+thanksH:"Thank you for using Mon budget!",thanksP:"We hope we gave you ideas to manage your money better and reach your goals. Every small step counts: keep going, one franc at a time.",
+thanksP2:"Come back when your situation changes: your plan can evolve with you.",share:"Share the app",copied:"Link copied",again:"Make a new plan",shareText:"Your guide to managing your money",
+q_where:"Where should I keep my money?",a_where:"For everyday spending, mobile money is handy, but check the limits and fees, and keep only what you need for a few weeks. For savings and larger amounts, a bank account or savings account is generally safer. Avoid keeping a lot of cash at home. Don’t put everything in one place, and never share your codes with anyone.",
+q_debt:"How can I repay my debt faster?",a_debt:"List all your debts with the amount, what you pay and the cost (interest). Repay first the one that costs the most, while paying the minimum on the others. Avoid taking new ones. If you can’t manage, talk to your creditor: spreading the payments is better than being late. Anything you can cut or earn on top can go to the debt.",
+q_earn:"How can I earn a little more?",a_earn:"Start from what you already know how to do: a small service, selling, repairs, lessons. Start small, test with a few customers, and don’t go beyond the time you can give without exhausting yourself. Check that your work contract allows a side activity. This income is never guaranteed.",
+q_irr:"My income changes: what should I do?",a_irr:"Base your budget on the low periods, not the best ones. On good days, set aside more than usual. Build an emergency fund of at least 3 months of basic expenses. Keep your business money separate from your personal money.",
+q_scam:"How do I avoid scams?",a_scam:"Never share your secret code or a code received by SMS, even with someone who says they are from your bank or your operator. Be wary of easy gains and promises to double your money. Always check the person’s identity another way before sending money.",
+q_sav:"What are savings?",a_sav:"Savings are the money you set aside instead of spending it. They help you face the unexpected and fund your goals. Even a small amount set aside regularly ends up counting.",
+q_how:"How much should I save per month?",a_how:"A common benchmark: at least 10 to 20% of your income. If that is too much, start with 5% and increase gradually. Regularity is what matters: set money aside as soon as you receive it, before spending.",
+q_emg:"What is an emergency fund?",a_emg:"It is a reserve for bad surprises (illness, breakdown, loss of income). Common goal: 3 months of basic expenses. Keep it somewhere easy to reach, separate from your everyday money.",
+q_bud:"How do I make a budget?",a_bud:"1) Write down your income. 2) List your basic expenses (housing, food, transport, bills). 3) Set your savings aside first. 4) What is left goes to leisure and other expenses. 5) Check every month and adjust.",
+q_low:"How can I save when I earn little?",a_low:"Start very small, for example 5% of each payment, but every time. Spot the expenses that come back often and that you can reduce. Keep a small emergency fund first, then aim for your goals. Regularity matters more than the amount."
+}};
+function T(k,v){var s=L[lang][k];if(s===undefined)s=L.fr[k];if(s===undefined)return k;return v?s.replace(/\{(\w+)\}/g,function(m,x){return v[x]===undefined?m:v[x]}):s}
+function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,lang==="fr"?NB:",")}
+function dg(s){return parseInt(String(s).replace(/\D/g,""),10)||0}
+function curr(){var v=$("cur").value||"XOF";return v==="XOF"||v==="XAF"?"FCFA":v}
+function rad(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:""}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tr(root){
+ root.querySelectorAll("[data-i]").forEach(function(e){e.textContent=T(e.getAttribute("data-i"))});
+ root.querySelectorAll("[data-h]").forEach(function(e){e.innerHTML=T(e.getAttribute("data-h"))});
+ root.querySelectorAll("[data-ph]").forEach(function(e){e.placeholder=T(e.getAttribute("data-ph"))});
+ root.querySelectorAll("[data-al]").forEach(function(e){e.setAttribute("aria-label",T(e.getAttribute("data-al")))});
+}
+function go(n){
+ document.querySelectorAll(".pg").forEach(function(e){e.classList.remove("on")});
+ var p=$("s"+n);p.classList.add("on");
+ Array.prototype.forEach.call(p.children,function(e,i){e.style.setProperty("--i",Math.min(i,9))});
+ if(n===4)render();
+ if(n===0)demo();else clearInterval(tm);
+ confetti(n===6);
+ window.scrollTo(0,0);
+}
+/* conversions */
+function dpw(){var v=parseInt($("dpw").value,10)||5;return Math.min(7,Math.max(1,v))}
+function toM(v,p,kind){return p==="d"?v*(kind==="work"?dpw():7)*52/12:p==="w"?v*52/12:p==="y"?v/12:v}
+function toMo(n,u){return u==="w"?n*12/52:u==="y"?n*12:n}
+/* barre et catégories */
+var COL=["#1E7A4C","#3E9B6B","#7DBF9A","#A9CDB8","#8A9A8F","#F0A36B","#D9631A","#C9B38A"];
+var BASE=[30,20,10,8,5,7,15,5];
+function cat(i){return T("cat"+i)}
+function pcts(g){var p=BASE.slice();if(g==="s"||g==="b"||g==="r"||g==="d"){p[6]+=5;p[5]-=3;p[7]-=2}return p}
+var NS="http://www.w3.org/2000/svg",RM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function donut(svg,p){
+ svg.innerHTML="";var cum=0;
+ p.forEach(function(x,i){
+  var c=document.createElementNS(NS,"circle");
+  c.setAttribute("cx",18);c.setAttribute("cy",18);c.setAttribute("r",15.9155);c.setAttribute("stroke",COL[i]);
+  c.style.strokeDasharray="0 100";c.style.strokeDashoffset=-cum;c.style.transitionDelay=(i*0.14)+"s";
+  svg.appendChild(c);cum+=x;
+  setTimeout(function(){c.style.strokeDasharray=Math.max(x-0.7,0.1)+" "+(100-x+0.7)},60);
+ });
+}
+function countUp(el,to,ms){
+ if(RM){el.textContent=fmt(to);return}
+ var t0=null;
+ function st(t){if(!t0)t0=t;var k=Math.min((t-t0)/ms,1),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1)requestAnimationFrame(st)}
+ requestAnimationFrame(st);
+}
+function stag(root){root.querySelectorAll(".card,.lg").forEach(function(e,i){e.classList.remove("rise");void e.offsetWidth;e.style.setProperty("--i",Math.min(i,12));e.classList.add("rise")})}
+function lab(n,u){return n+" "+T(u==="w"?(n>1?"labWs":"labW"):u==="y"?(n>1?"labYs":"labY"):(n>1?"labMs":"labM"))}
+/* confettis */
+var cf={on:false,ps:[],raf:0};
+function confetti(on){
+ var cv=$("conf");if(!cv||!cv.getContext)return;
+ if(!on){cf.on=false;cancelAnimationFrame(cf.raf);return}
+ if(RM)return;
+ var w=cv.width=window.innerWidth,h=cv.height=window.innerHeight,x=cv.getContext("2d"),t0=Date.now();
+ cf.on=true;cf.ps=[];
+ for(var i=0;i<70;i++)cf.ps.push({x:Math.random()*w,y:-Math.random()*h,r:4+Math.random()*6,v:1.5+Math.random()*3,s:Math.random()*2-1,c:COL[i%COL.length]});
+ function fr(){
+  if(!cf.on)return;
+  x.clearRect(0,0,w,h);
+  cf.ps.forEach(function(p){p.y+=p.v;p.x+=Math.sin((p.y+p.s*50)/30)*1.2;if(p.y>h+10&&Date.now()-t0<6000){p.y=-10;p.x=Math.random()*w}x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fillStyle=p.c;x.fill()});
+  if(Date.now()-t0<8000)cf.raf=requestAnimationFrame(fr);else x.clearRect(0,0,w,h);
+ }
+ fr();
+}
+/* accueil animé */
+var EX=[[500000,"dpm"],[5000,"dpd"],[40000,"dpw"]],ei=0,tm=null;
+function say(first){
+ var e=EX[ei%EX.length],t=$("dtxt");
+ function put(){t.textContent=T("demo",{a:fmt(e[0]),p:T(e[1]),h:fmt(e[0]*.30),f:fmt(e[0]*.20),s:fmt(e[0]*.15)});t.classList.remove("fade");countUp($("dnum"),e[0],1400)}
+ if(first||RM)put();else{t.classList.add("fade");setTimeout(put,600)}
+}
+function demo(){
+ donut($("dsvg"),BASE);
+ $("dleg").innerHTML=BASE.map(function(x,i){return'<span style="--i:'+i+'"><i style="background:'+COL[i]+'"></i>'+cat(i)+"</span>"}).join("");
+ ei=0;say(true);clearInterval(tm);
+ if(!RM)tm=setInterval(function(){ei++;say(false)},8000);
+}
+/* étape 1 */
+$("amt").addEventListener("input",function(){var n=dg(this.value);this.value=n?fmt(n):"";$("n1").disabled=!n});
+document.querySelectorAll('input[name="per"]').forEach(function(e){e.addEventListener("change",function(){$("dpwBox").style.display=rad("per")==="d"?"block":"none"})});
+$("var").addEventListener("change",function(){$("varNote").style.display=this.checked?"block":"none"});
+/* monnaies */
+var CODES;try{CODES=Intl.supportedValuesOf("currency")}catch(e){CODES=["XOF","XAF","EUR","USD","GBP","MAD","NGN","GHS","CAD","CHF","JPY","CNY","INR","BRL","ZAR","AED","SAR","EGP","TND","DZD","GNF","CDF","RWF","KES","TRY","RUB","MXN","ARS","AUD"]}
+function buildCur(){
+ var old=$("cur").value||"XOF",dn=null;try{dn=new Intl.DisplayNames([lang],{type:"currency"})}catch(e){}
+ function nm(c){var n=c;try{n=dn?dn.of(c):c}catch(e){}return n+" ("+c+")"}
+ var top=["XOF","XAF","EUR","USD"],rest=CODES.filter(function(c){return top.indexOf(c)<0}).sort(function(a,b){return nm(a).localeCompare(nm(b),lang)});
+ $("cur").innerHTML=top.concat(rest).map(function(c){return'<option value="'+c+'">'+esc(nm(c))+"</option>"}).join("");
+ $("cur").value=old;
+}
+/* étape 2 */
+document.querySelectorAll('input[name="goal"]').forEach(function(e){e.addEventListener("change",function(){var g=rad("goal");$("goalTxt").style.display=g==="o"?"block":"none";$("gBox").style.display=g==="q"?"none":"block"})});
+$("gBox").style.display="none";
+/* étape 3 */
+var LINES=["m","d","d","m"];
+function perSel(def,idAttr){return'<select '+idAttr+' class="per">'+["d","w","m","y"].map(function(k){return'<option value="'+k+'"'+(k===def?" selected":"")+' data-i="per_'+k+'"></option>'}).join("")+"</select>"}
+$("exp").innerHTML=LINES.map(function(d,i){return'<label class="f" data-i="ln'+i+'"></label><div class="row"><input type="text" class="mny" id="e'+i+'" inputmode="numeric">'+perSel(d,'id="p'+i+'"')+"</div>"}).join("");
+$("dP").innerHTML=["d","w","m","y"].map(function(k){return'<option value="'+k+'"'+(k==="m"?" selected":"")+' data-i="per_'+k+'"></option>'}).join("");
+function addX(){var d=document.createElement("div");d.className="xr";d.innerHTML='<input type="text" data-ph="xName" class="xn"><input type="text" class="n mny xa" inputmode="numeric" data-ph="xAmt">'+perSel("m",'class="xp"').replace('class="xp" class="per"','class="xp"')+'<button type="button" class="lnk" onclick="this.parentNode.remove()" data-al="remove">✕</button>';$("extra").appendChild(d);bindM(d);tr(d)}
+function bindM(root){root.querySelectorAll(".mny").forEach(function(e){e.addEventListener("input",function(){var n=dg(this.value);this.value=n?fmt(n):""})})}
+bindM(document);
+/* calcul */
+function calc(){
+ var g=rad("goal"),per=rad("per"),a=dg($("amt").value),inc=toM(a,per,"work"),f=$("var").checked?0.8:1,B=inc*f;
+ var act=[null,null,null,null,null,null,null,null];
+ var r0=dg($("e0").value),r1=dg($("e1").value),r2=dg($("e2").value),r3=dg($("e3").value);
+ if(r0)act[0]=toM(r0,$("p0").value,"all");
+ if(r2)act[1]=toM(r2,$("p2").value,"all");
+ if(r1)act[2]=toM(r1,$("p1").value,"work");
+ if(r3)act[3]=toM(r3,$("p3").value,"all");
+ var ex=0,any=!!(r0||r1||r2||r3);
+ document.querySelectorAll("#extra .xr").forEach(function(x){var v=dg(x.querySelector(".xa").value);if(v){ex+=toM(v,x.querySelector(".xp").value,"all");any=true}});
+ if(ex)act[7]=ex;
+ var dT=dg($("dT").value),dMv=dg($("dM").value),dM=dMv?toM(dMv,$("dP").value,"all"):0;
+ if(dM)any=true;
+ var p=pcts(g),R=Math.max(B-dM,0),amt=p.map(function(x){return R*x/100});
+ return{g:g,per:per,a:a,inc:inc,B:B,f:f,act:act,any:any,dT:dT,dM:dM,p:p,R:R,amt:amt,ex:ex};
+}
+function yrs(n){return n>=12?T("yrs",{y:(n/12).toFixed(1).replace(".",T("dec"))}):""}
+function dgCard(cls,t,v,txt){var w=Math.max(0,Math.min(100,parseInt(v,10)||0));return'<div class="card dg '+cls+'"><h4>'+t+'</h4><div class="v">'+v+'</div><div class="mt"><i data-w="'+w+'"></i></div><p class="sm" style="margin:0">'+txt+'</p></div>'}
+function render(){
+ var r=calc(),c=curr(),s=r.B,h="",i;
+ $("rSub").textContent=r.f<1?T("sub2",{a:fmt(r.inc),c:c,s:fmt(s)}):T("sub1",{a:fmt(r.inc),c:c});
+ donut($("rsvg"),r.p);countUp($("rnum"),s,1300);$("rcur").textContent=c+" "+T("pm");
+ for(i=0;i<8;i++)h+='<div class="lg"><i style="background:'+COL[i]+'"></i><span>'+cat(i)+(r.act[i]?'<br><em>'+T("actual")+fmt(r.act[i])+" "+c+"</em>":"")+'</span><em>'+T("pct",{p:r.p[i]})+'</em><b>'+fmt(r.amt[i])+" "+c+"</b></div>";
+ if(r.dM)h='<div class="lg"><i style="background:#16231B"></i><span>'+T("debtLine")+'</span><em>'+T("pct",{p:Math.round(r.dM/s*100)})+'</em><b>'+fmt(r.dM)+" "+c+"</b></div>"+h;
+ $("rlist").innerHTML=h;
+ /* diagnostic */
+ var ess=0;for(i=0;i<4;i++)ess+=(r.act[i]!=null?r.act[i]:r.amt[i]);
+ var d="";
+ if(r.any){
+  var es=ess/s*100,tot=0;for(i=0;i<8;i++)if(r.act[i])tot+=r.act[i];tot+=r.dM;
+  var left=(s-tot)/s*100;
+  d+=dgCard(es<=65?"ok":es<=80?"mid":"bad",T("dg1t"),T("dg1v",{p:Math.round(es)}),es<=65?T("dg1a"):es<=80?T("dg1b"):T("dg1c"));
+  d+=dgCard(left>=15?"ok":left>=5?"mid":"bad",T("dg2t"),T("pct",{p:Math.round(Math.max(left,-99))}),left>=15?T("dg2a"):left>=5?T("dg2b"):left>=0?T("dg2c"):T("dg2d"));
+  if(r.dM){var ds=r.dM/s*100;d+=dgCard(ds<=20?"ok":ds<=33?"mid":"bad",T("dg3t"),T("dg1v",{p:Math.round(ds)}),ds<=20?T("dg3a"):ds<=33?T("dg3b"):T("dg3c"))}
+  d+='<p class="sm mute">'+T("dgNote")+'</p>';
+ }else d='<div class="card sm">'+T("diagEmpty")+' <button class="lnk" onclick="go(3)">'+T("add")+'</button></div>';
+ $("diag").innerHTML=d;
+ /* conseils */
+ var a="";
+ for(i=0;i<4;i++)if(r.act[i]&&r.act[i]>r.amt[i]*1.15)a+='<div class="card ans">'+T("advTpl",{n:cat(i),a:fmt(r.act[i]),c:c,pa:Math.round(r.act[i]/s*100),p:r.p[i],m:fmt(r.amt[i]),d:fmt(r.act[i]-r.amt[i]),i:T("idea"+i)})+"</div>";
+ if(!a)a='<div class="card">'+(r.any?T("advOk"):T("advNone"))+"</div>";
+ a+='<p class="sm mute">'+T("advNote")+'</p>';
+ $("adv").innerHTML=a;
+ /* objectif + fonds d'urgence */
+ var gA=dg($("gAmt").value),gN=dg($("gNum").value),gm=gN?toMo(gN,$("gUnit").value):0,o="",fu=3*ess;
+ var sv=r.amt[6],mx=r.amt[6]+r.amt[5]+r.amt[7];
+ if(r.g==="d"&&r.dT){
+  if(r.dM){var n1=Math.ceil(r.dT/r.dM),n2=Math.ceil(r.dT/(r.dM+r.amt[6]));o+='<div class="card">'+T("gDebt1",{t:fmt(r.dT),c:c,m:fmt(r.dM),n1:n1,y1:yrs(n1),s:fmt(r.amt[6]),n2:n2,y2:yrs(n2)})+"</div>"}
+  else o+='<div class="card">'+T("gDebt2",{m:fmt(r.dT/24),c:c})+"</div>";
+ }else if(r.g==="q")o+='<div class="card">'+T("gQ")+"</div>";
+ else if(gA&&mx>0&&sv>0){
+  var nS=Math.ceil(gA/sv),nM=Math.ceil(gA/mx),yS=yrs(nS),yM=yrs(nM);
+  if(gm){
+   var need=gA/gm,pn=Math.round(need/s*100);
+   o+='<div class="card ans">'+T("gMain",{g:fmt(gA),c:c,l:lab(gN,$("gUnit").value),need:fmt(need),pn:pn})+"</div>";
+   if(need<=sv)o+='<div class="card">'+T("gOk",{sv:fmt(sv),c:c,nS:nS,yS:yS})+"</div>";
+   else if(need<=mx)o+='<div class="card">'+T("gMid",{sv:fmt(sv),c:c,mx:fmt(mx)})+"</div>";
+   else o+='<div class="card">'+T("gHard",{mx:fmt(mx),c:c,nM:nM,yM:yM,df:fmt(need-mx)})+"</div>";
+   if(need>sv)o+='<div class="card sm">'+T("gCmp",{sv:fmt(sv),c:c,nS:nS,yS:yS})+"</div>";
+  }else o+='<div class="card">'+T("gNoDelay",{sv:fmt(sv),c:c,g:fmt(gA),nS:nS,yS:yS,mx:fmt(mx),nM:nM,yM:yM})+"</div>";
+ }else if(gA)o+='<div class="card">'+T("gNoMargin")+"</div>";
+ else o+='<div class="card">'+T("gNoAmt")+"</div>";
+ if(r.g==="r")o+='<p class="sm mute">'+T("gRet")+'</p>';
+ if(sv>0)o+='<div class="card">'+T("gFund",{fu:fmt(fu),c:c,sv:fmt(r.amt[6]),n:Math.ceil(fu/Math.max(r.amt[6],1))})+"</div>";
+ $("goalR").innerHTML=o;
+ /* plan */
+ var Lp=T("per_"+r.per),sh=Math.round(r.p[6]),pay=r.a*sh/100;
+ var pl='<div class="card">'+T("pl1",{a:fmt(r.a),c:c,L:Lp,pay:fmt(pay),sh:sh})+"</div>";
+ pl+='<div class="card">'+(r.g==="d"?T("pl2d"):T("pl2n"))+"</div>";
+ pl+='<div class="card">'+T("pl3")+"</div>";
+ $("plan").innerHTML=pl;
+ tr($("plan"));
+ stag($("s4"));
+ setTimeout(function(){document.querySelectorAll(".mt i").forEach(function(e){e.style.width=e.getAttribute("data-w")+"%"})},120);
+}
+/* questions */
+var QK=["where","debt","earn","irr","scam","sav","how","emg","bud","low"];
+var KW={
+fr:[[/c est quoi.*epargne|definition.*epargne/,"sav"],[/urgence|imprevu|reserve/,"emg"],[/arnaque|escroc|fraude|piege|faux/,"scam"],[/dette|rembours|credit|emprunt|pret/,"debt"],[/garde|ranger|placer|banque|compte|mobile money|momo|wave|liquide|cacher/,"where"],[/gagner plus|gagner un peu plus|revenu en plus|gombo|activite|arrondir|second/,"earn"],[/irregul|variable|debrouill|journalier|change/,"irr"],[/gagne peu|petit salaire|bas salaire|peu d argent/,"low"],[/combien.*(epargn|mettre de cote|economis)/,"how"],[/budget|repartir|repartition|pourcent/,"bud"]],
+en:[[/what (is|are).*(saving|savings)|meaning.*saving|define.*saving/,"sav"],[/emergency|rainy day|unexpected|reserve/,"emg"],[/scam|fraud|cheat|trick|fake|phish/,"scam"],[/debt|repay|loan|credit|borrow/,"debt"],[/keep.*money|store|where.*(put|save|hide)|bank|account|mobile money|momo|wave|cash|hide/,"where"],[/earn more|extra income|side (job|hustle|income)|make more money|gombo|second income/,"earn"],[/irregular|variable|fluctuat|changes|unstable|daily wage|uneven/,"irr"],[/earn little|low (salary|income|wage)|small salary|not much money|little money/,"low"],[/how much.*(save|set aside)/,"how"],[/budget|split|share|percent|allocate/,"bud"]]};
+function nrm(t){return" "+t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim()+" "}
+function showQ(k){$("qa").innerHTML='<div class="card ans"><strong>'+esc(T("q_"+k))+"</strong><p style='margin:8px 0 0'>"+esc(T("a_"+k))+'</p><p class="sm mute" style="margin:8px 0 0">'+T("qGen")+'</p></div>';$("qa").scrollIntoView({behavior:"smooth",block:"start"})}
+function buildQ(){$("qs").innerHTML=QK.map(function(k){return'<button type="button" class="q" data-k="'+k+'">'+esc(T("q_"+k))+"</button>"}).join("");document.querySelectorAll(".q").forEach(function(b){b.addEventListener("click",function(){showQ(b.getAttribute("data-k"))})})}
+$("qgo").addEventListener("click",function(){
+ var raw=$("qt").value.trim();if(!raw)return;
+ var t=nrm(raw),hit=null;KW[lang].forEach(function(x){if(!hit&&x[0].test(t))hit=x[1]});
+ if(hit){showQ(hit);return}
+ var mail="mailto:mbudgetci@gmail.com?subject="+encodeURIComponent(T("mailSubj"))+"&body="+encodeURIComponent(raw);
+ $("qa").innerHTML='<div class="card ans"><strong>'+T("qNoT")+'</strong><p style="margin:8px 0 0">'+T("qNoP")+'</p><p style="margin:8px 0 0"><a href="'+mail+'" style="color:var(--green);font-weight:700">'+T("qNoL")+'</a></p></div>';
+ $("qa").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("shr").addEventListener("click",function(){
+ var u=location.href.split("#")[0],b=this;
+ if(navigator.share){navigator.share({title:"Mon budget",text:T("shareText"),url:u}).catch(function(){})}
+ else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){b.textContent=T("copied")}).catch(function(){})}
+});
+/* langue */
+function setLang(l){
+ lang=l;document.documentElement.lang=l;document.title=T("title");
+ tr(document);
+ document.querySelectorAll(".lb").forEach(function(b){var on=b.getAttribute("data-l")===l;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});
+ buildCur();buildQ();$("qa").innerHTML="";
+ var amt=dg($("amt").value);$("amt").value=amt?fmt(amt):"";
+ var cur=document.querySelector(".pg.on").id;
+ if(cur==="s0")demo();
+ if(cur==="s4")render();
+}
+document.querySelectorAll(".lb").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-l"))})});
+setLang(lang);
+</script>
+</body>
+</html>
